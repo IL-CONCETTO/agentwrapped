@@ -44,7 +44,7 @@ export default {
       await env.WRAPPED.put(`page:${id}`, JSON.stringify({ ...payload, deleteHash: await hash(deleteToken) }), { expirationTtl: YEAR_TTL });
       return json({ url: `${url.origin}/u/${id}`, deleteToken }, 201);
     }
-    const match = /^\/(u|api\/u)\/([a-z2-7]{10})(\/card\.png)?$/.exec(pathname);
+    const match = /^\/(u|api\/u)\/([a-z2-7]{10})(\/card(?:-(square|story))?\.png)?$/.exec(pathname);
     if (!match) return json({ error: 'Not found' }, 404);
     const id = match[2]!, isApi = match[1] === 'api/u', card = Boolean(match[3]);
     if ((isApi && (request.method !== 'DELETE' || card)) || (!isApi && request.method !== 'GET')) return json({ error: 'Not found' }, 404);
@@ -57,7 +57,11 @@ export default {
       await env.WRAPPED.delete(`page:${id}`);
       return json({ deleted: true });
     }
-    if (card) return new Response(Uint8Array.from(atob(stored.cardPng), c => c.charCodeAt(0)), { headers: { ...securityHeaders, 'content-type': 'image/png' } });
+    if (card) {
+      const png = match[4] === 'square' ? stored.squarePng : match[4] === 'story' ? stored.storyPng : stored.cardPng;
+      if (!png) return json({ error: 'Not found' }, 404);
+      return new Response(Uint8Array.from(atob(png), c => c.charCodeAt(0)), { headers: { ...securityHeaders, 'content-type': 'image/png', 'content-disposition': `inline; filename="agentwrapped-${stored.stats.year}${match[4] ? `-${match[4]}` : ''}.png"` } });
+    }
     return publishedPage(stored.stats, id, url.origin);
   },
 };

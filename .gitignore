@@ -4,5 +4,7 @@ dist/
 *.tgz
 agentwrapped-cli-*.png
 agentwrapped-cli-*.json
+agentwrapped-*.png
+agentwrapped-*.json
 .env
 .dev.vars

@@ -8,7 +8,7 @@ I turn local coding-agent logs into a year-in-review card. I count sessions, pro
 
 ## Try it
 
-Node 20 or newer:
+Node 20.9 or newer:
 
 ```sh
 # Once published:
@@ -20,10 +20,10 @@ npm run build
 node dist/cli.js --import test/fixtures/demo.json --square --no-publish
 
 # Or install the supplied tarball in an empty directory:
-npm exec --package=/absolute/path/agentwrapped-cli-0.1.0.tgz -- agentwrapped-cli --manual
+npm exec --yes --package="./agentwrapped-cli-0.4.0.tgz" -- agentwrapped-cli --no-publish --show-projects --json
 ```
 
-I write `agentwrapped-cli-2026.png`, `agentwrapped-cli-2026.json`, and, with `--square`, `agentwrapped-cli-2026-square.png` into the current directory. The landscape is 1600×900; the square is 1080×1080. I only open the image if you pass `--open`.
+Every run writes `agentwrapped-2026.png` (1600×900 wide), `agentwrapped-2026-square.png` (1080×1080), `agentwrapped-2026-story.png` (1080×1920), and `agentwrapped-2026.json` into the current directory. `--square` remains accepted for compatibility but is no longer necessary. I only open the wide image if you pass `--open`. The story card includes the install command under the IL Co mark. The npm name `agentwrapped` is taken, so the working install command and card CTA are `npx agentwrapped-cli`.
 
 Run `agentwrapped-cli --help` for every flag. `--year 2025` changes the calendar year; 2026 is the default. `--json` puts stats on stdout and status messages on stderr. `--import file.json` uses only that file and does not scan your machine. `--no-publish` suppresses the publish question. Both executable names, `agentwrapped-cli` and `agentwrapped`, are included in the package.
 
@@ -33,11 +33,15 @@ Run `agentwrapped-cli --help` for every flag. `--year 2025` changes the calendar
 | --- | --- |
 | Claude Code | `~/.claude/projects/**/*.jsonl`, or `$CLAUDE_CONFIG_DIR/projects/**/*.jsonl` when configured. User messages count as prompts; assistant usage supplies tokens and model names. Message IDs are deduplicated; synthetic and sidechain rows are ignored. |
 | Codex CLI | `~/.codex/sessions/**/*.jsonl` and optional `~/.codex/history.jsonl`, or the same paths under `$CODEX_HOME`. I read `session_meta`, `turn_context`, `event_msg/user_message`, and `event_msg/token_count`. Cumulative usage snapshots contribute only their deltas, not repeated totals. History supplies prompt counts only when rollout prompts are absent. |
+| Gemini CLI | `~/.gemini/tmp/*/chats/session-*.json` and `.jsonl`. `GEMINI_CLI_HOME` replaces the home directory, so recordings live under `$GEMINI_CLI_HOME/.gemini/tmp`. JSONL snapshots, patches, checkpoints and rewinds are folded before counting; duplicate IDs and migrated JSON copies do not count twice. Nested/subagent recordings are excluded. Project names come from recorded directories or `.project_root`, never a guessed hash. |
+| OpenCode | `~/.local/share/opencode`, or `$XDG_DATA_HOME/opencode`; Windows AppData locations are also checked when present. Reads legacy `storage/session`, `storage/message`, `storage/part` JSON and SQLite `opencode*.db` v1/v2 tables. `OPENCODE_DB` selects a database (relative names resolve under the data directory). Databases are opened read-only, including committed WAL data; no migrations or database creation. Parent-linked subagents and migrated copies are excluded. |
 | Aider | `.aider.chat.history.md` in the current directory and its parents; also `~/code`, `~/projects`, `~/dev`, `~/src`, and `~/Documents`, up to four levels deep. Add roots with repeatable `--aider-root /path`. I skip `.git`, `node_modules`, caches, virtual environments, `dist`, and `vendor`, and never follow symlinks. Chat-start headers delimit sessions, `####` lines count prompts, and token reports support `k` suffixes and commas. |
 | Cursor | `--cursor` asks for dashboard sessions/requests, optional tokens, and active days. I do not read Cursor databases in v1. These totals are marked self-reported. |
 | Other | `--manual` asks for an agent name, sessions, optional rough hours, and optional tokens. `--import file.json` accepts an array of session-like objects. |
 
-JSONL and Markdown logs are read line by line. Bad JSON lines and unreadable files are skipped and counted, without printing their contents or paths. The generic import is a bounded array of at most 100,000 objects, not a streaming format.
+Devin has no documented local conversation log reader here; use `--manual` or a deliberate `--import` export rather than guessing totals. Cursor remains manual.
+
+JSONL and Markdown logs are read line by line; legacy JSON is loaded one file at a time and SQLite messages are iterated. Bad JSON lines and unreadable files are skipped and counted, without printing their contents or paths. The generic import is a bounded array of at most 100,000 objects, not a streaming format. OpenCode SQLite uses the native `better-sqlite3` dependency; npm may download a platform binary or require native build tools during installation. A failed SQLite binding does not block the other local readers; it is counted as an unreadable source.
 
 An import can look like this; dates use your local timezone unless an offset is included:
 
@@ -50,12 +54,12 @@ Optional `events` is an array of timestamp strings or `{ "timestamp": "..." }` o
 ## What the numbers mean
 
 - Hours are **estimated**: consecutive event gaps of at most 15 minutes count; longer gaps contribute nothing. Aider history has no per-message timestamps, so Aider hours stay unknown.
-- Claude input is `input_tokens + cache_creation_input_tokens`. Cache reads are reported separately and excluded from headline tokens. Codex cached input is excluded too. Models are grouped into Claude, GPT, Gemini, and Other; shares use non-cache token counts.
+- Claude input is `input_tokens + cache_creation_input_tokens`. Cache reads are reported separately and excluded from headline tokens. Codex and Gemini cached input is excluded too. Gemini output includes recorded thought tokens; overlapping `total`/tool subtotals are not added again. OpenCode adds fresh input plus cache writes, and output plus separately recorded reasoning; session-level cumulative totals are never added on top of message usage. Models are grouped into Claude, GPT, Gemini, and Other; shares use non-cache token counts.
 - Dates, active-day streaks, months, and personas use local time. A session gets one persona vote, not one vote per verbose log line. The busiest day is the day with most sessions. Top month is by active time, then session count.
 - The ring shows the top three model families at their actual percentages; any omitted remainder stays neutral. It is not renormalized into a decorative full circle. For example, 58.6% uses 58.6% of the circumference.
 - I classify the first prompt into fixed keyword buckets in memory. Only the category survives. No raw prompt text is written to JSON, the card, or publish.
 - Manual totals are self-reported. I do not invent dates, a streak, month, model, or persona for them. Mixed/partial log coverage is labeled; manual active days are not added to parsed days because they might overlap.
-- Log formats change. Fixture tests do not prove every agent version works. This build machine had no real Claude or Codex logs, so real-user totals could not be checked here.
+- Log formats change. Fixture tests do not prove every agent version works. The build machine has no real agent logs; Gemini/OpenCode compatibility on your installed versions still needs a real-data run.
 
 ## What I never do
 
@@ -67,7 +71,7 @@ Project names are left out of the card, stats JSON, and publish unless you pass 
 
 No public service is configured. Set `AGENTWRAPPED_URL=https://your-worker.workers.dev` after deploying your own included Worker, or change `PUBLISH_URL` in `src/publish.ts`. HTTPS is required except for localhost development.
 
-Before the confirmation question I show the exact stats JSON. A publish sends only those stats and the displayed PNG, with this shape (PNG shortened here):
+Before the confirmation question I show the exact stats JSON. A publish sends only those stats and all three displayed PNGs, with this shape (PNGs shortened here):
 
 ```json
 {
@@ -83,11 +87,13 @@ Before the confirmation question I show the exact stats JSON. A publish sends on
     "partialTokens": true,
     "partialHours": false
   },
-  "cardPng": "BASE64_ENCODED_PNG"
+  "cardPng": "BASE64_WIDE_PNG",
+  "squarePng": "BASE64_SQUARE_PNG",
+  "storyPng": "BASE64_STORY_PNG"
 }
 ```
 
-The fixed schema rejects unknown fields, long strings, invalid measurements, oversized bodies (600 KiB), and cards without the expected PNG signature and dimensions. The Worker stores the payload for one year, a SHA-256 hash of the delete token, and a best-effort five-publishes-per-hour counter keyed by hashed IP. It never stores raw IPs itself. KV counters are not atomic abuse protection. Your hosting provider still receives normal HTTP connection metadata.
+The fixed schema rejects unknown fields, long strings, invalid measurements, oversized bodies (600 KiB across all three cards), and cards without the expected PNG signature and per-format dimensions. Indexed PNG encoding keeps the full-resolution files within that budget; an oversized publish is refused locally without affecting the saved files. The Worker stores the payload for one year, a SHA-256 hash of the delete token, and a best-effort five-publishes-per-hour counter keyed by hashed IP. It never stores raw IPs itself. KV counters are not atomic abuse protection. Your hosting provider still receives normal HTTP connection metadata.
 
 The CLI prints the page URL and a deletion command. Save it: I do not persist the delete token locally. It looks like:
 
@@ -96,13 +102,27 @@ curl -X DELETE 'https://your-worker.workers.dev/api/u/abcdefghij' \
   -H 'Authorization: Bearer YOUR_DELETE_TOKEN'
 ```
 
-Published pages have absolute Open Graph images and Twitter large-image tags. The hero counts up over 1.2 seconds, stats reveal at 150 ms intervals, and the persona pill arrives last. Reduced motion skips animation; JavaScript off or failing leaves the final stats readable. Fonts and scripts are inline, with no external requests. Deleting makes both page and PNG return 404, although platforms may retain cached link previews.
+Published pages use the wide card first for Open Graph and Twitter, with square as an additional OG image for platforms that support it. The hero counts up over 1.2 seconds; stats reveal at 150 ms intervals. The story then moves through eras, an opt-in project tracklist, and up to two persona badges. The wildcard is the punchline; a final share row fades in afterward, with wide/square/story downloads, Copy link, and an opt-in Post on X intent containing the rounded hero stat and page URL. No X resources load until you click. The URL remains selectable if clipboard access or JavaScript is unavailable. Later sections reveal when they enter view. Reduced motion skips animation; JavaScript off or failing leaves every final stat readable. Fonts and scripts are inline, with no external requests. Deleting makes the page and all three PNG routes return 404, although platforms may retain cached link previews.
+
+## The Wrapped layer, honestly counted
+
+- Hero hours are rounded only for display. Terminal output and JSON keep the original one-decimal estimate.
+- Task genres use only whole opening intent phrases from the first genuine user prompt, after removing system, command and pasted wrappers. Later bug words in a brief cannot override its opening. `other` never displays. A unique leader needs at least 40% of classified sessions and at least ten classified sessions in total. JSON and the terminal expose every bucket count, including `other`.
+- Claude-Mem internal observer sessions are excluded only when their documented `.claude-mem/observer-sessions` cwd or unmistakable first-message observer bootstrap identifies them. An ordinary project named `observer-sessions`, or a prompt mentioning the plugin, is not enough. The terminal and JSON report the excluded count. Nested injected wrappers are skipped without swallowing the genuine user prompt that follows them.
+- Genre names are Bug Hunt, The Great Cleanup, Greenfield Season, Trust Issues, The Paperwork Era, Pipeline Whisperer, and Pixel Pusher. No confident genre means no genre label.
+- At most two badges, ordered by distinctiveness: Comeback Kid (30-day activity gap then seven consecutive days), Context Switcher (four projects in a day), Marathoner (one session over four estimated active hours), Loyalist (over 90% of observed model tokens), Sprinter (median under 20 minutes, at least five measured sessions), then the time-of-week persona. Manual aggregate totals never earn behavioral badges.
+- One wildcard wins by its margin over the qualifying threshold: an uninterrupted run over four hours, four projects in a day, at least 20 hours with a loyal model, or at least 35% of session starts on one weekday with ten sessions. Model-hours count only measured sessions with exactly one observed family, never token-share multiplication. “Straight” requires an unbroken chain under the same 15-minute-gap rule; all hours remain estimates.
+- Two or three deterministic headline variants per persona use a stable hash of non-private stats. They never invent commits or comparison rankings.
+- `--show-projects` opts into top-five project basenames by session count. The card shows only the first anthem; the page has the numbered tracklist. Without the flag neither JSON nor publishing includes names.
+- Eras group consecutive session-start months with the same dominant genre, falling back to the leading token model. Gaps split runs. At least two distinct themes are needed; at most the three busiest runs appear, in calendar order. Monthly genre shares use classified sessions only; the ten-classified-session floor still applies across the year.
+- “Models tried” counts distinct known model families observed in the selected year; it is not a claim about lifetime first use. It hides below two. Unknown model names do not inflate the number.
+- “Partial logs” means some session records lack usable timing or token usage, not that multiple agents were combined. Per-agent coverage counts in JSON and the partial terminal summary identify the missing records.
 
 ## Run the Worker locally
 
 Workers KV is eventually consistent: a deletion can take about a minute or longer to reach every location. A successful DELETE is not an immediate global revocation guarantee; link-preview providers can retain cached images independently.
 
-The CLI supports Node 20+. Worker development and deployment use the bundled current Wrangler and require **Node 22.12 or newer**; switch Node versions before running these commands.
+The CLI supports Node 20.9+. Worker development and deployment use the bundled current Wrangler and require **Node 22.12 or newer**; switch Node versions before running these commands.
 
 ```sh
 npm run demo
@@ -140,7 +160,7 @@ npm pack --dry-run
 
 The unit suite covers parsers, stats, schema, source-network restrictions, non-TTY consent, the rasterized 58.6% ring, inline-font integrity, animation counter bounds, and Worker publish/delete. The consent script exercises a real pseudo-terminal against a local capture server. `files` permits only `dist` and `assets`; npm also includes its standard package metadata, README, and license. Test fixtures, Worker source, and screenshots do not ship in the tarball.
 
-I have not verified live unfurls on Slack/iMessage, a deployed Worker, or a second operating system. Test with real logs on another machine before launch. Do not confuse the fake screenshot above with real usage.
+Live unfurls on Slack/iMessage and a deployed Worker remain unverified. The CLI has also run against real Claude Code and Codex logs on Windows. Do not confuse the fake screenshot above with real usage.
 
 ## License
 

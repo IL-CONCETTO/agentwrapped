@@ -67,7 +67,7 @@ assert not requests, 'Single-letter y must not bypass the hard yes rule'
 run_tty('yes')
 assert len(requests) == 1
 payload = requests[0]
-assert set(payload) == {'stats', 'cardPng'}
+assert set(payload) == {'stats', 'cardPng', 'squarePng', 'storyPng'}
 serialized = json.dumps(payload['stats'])
 for forbidden in ['private-', 'fictional', 'topicHint', 'cwd', 'events', 'start', 'import-', '/fake/']:
     assert forbidden not in serialized, forbidden
@@ -78,4 +78,4 @@ with tempfile.TemporaryDirectory() as cwd:
     assert 'non-interactive runs never publish' in piped.stdout
 assert len(requests) == 1, 'Piped input sent a request'
 server.shutdown()
-print('PASS: Enter and y decline; typed yes sends one stats+PNG payload; piped yes never publishes.')
+print('PASS: Enter and y decline; typed yes sends one stats+three-PNG payload; piped yes never publishes.')

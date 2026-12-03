@@ -38,13 +38,39 @@ h1 span{display:block}
 .month .value{font:clamp(36px,5vw,64px) Instrument,Georgia,serif}
 .artist{left:56%;top:100px}
 .artist .value{font-size:clamp(24px,2.8vw,40px);letter-spacing:-.035em;margin-top:12px}
-.category{position:absolute;left:78%;top:405px}
+.category{position:absolute;left:72%;top:405px;max-width:28%;line-height:1.7}
+.story-beat{position:relative;padding:60px 0 70px;border-top:1px solid #ffffff18}
+.story-beat h2{font:clamp(42px,6vw,76px)/1.05 Instrument,Georgia,serif;font-weight:400;margin:22px 0 40px}
+.timeline{display:flex;list-style:none;padding:0;margin:0;gap:40px}
+.timeline li{flex:1;border-top:1px solid #aa8bff80;padding-top:20px;display:flex;flex-direction:column;gap:10px}
+.era-date{color:#aaa8a4;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.timeline strong{font:clamp(28px,3vw,44px)/1.1 Instrument,Georgia,serif;font-weight:400}
+.tracklist{list-style:none;padding:0;margin:0;max-width:1000px}
+.tracklist li{display:grid;grid-template-columns:50px 1fr auto;gap:26px;align-items:baseline;padding:20px 0;border-bottom:1px solid #ffffff18}
+.track-number{color:#aa8bff;font:italic 32px Instrument,Georgia,serif}
+.tracklist strong{font-size:clamp(18px,3vw,32px);overflow-wrap:anywhere;font-weight:400}
+.tracklist li>span:last-child{font-size:13px;color:#aaa8a4;white-space:nowrap}
+.badges{display:flex;gap:18px;flex-wrap:wrap}
+.badges .persona{position:static;display:inline-flex;margin:0;left:auto;top:auto;font-size:17px}
+.wildcard{font:italic clamp(26px,4vw,43px)/1.3 Instrument,Georgia,serif;max-width:1000px;margin:34px 0 0}
 .small{font-size:11px;color:#aaa8a4;margin-top:7px}
 .projects{font-size:13px;color:#aaa8a4}
 .extras{position:relative;padding:48px 0 16px;border-top:1px solid #ffffff18;max-width:1000px}
 .extras h2{font:32px Instrument,Georgia,serif}
 .facts{display:flex;flex-wrap:wrap;gap:10px 36px;padding:0;list-style:none;color:#bcbab4}
 .download{display:inline-block;padding:12px 22px;border:1px solid #aa8bff70;border-radius:50px;color:#f0eee6;text-decoration:none}
+.share-system{margin-top:64px;max-width:1050px}
+.share-system h3{font:42px/1.1 Instrument,Georgia,serif;font-weight:400;margin:0 0 20px}
+.share-system>p{color:#aaa8a4;font-size:12px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px}
+.share-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.share-actions .download{font:inherit;font-size:14px;background:#17151f;cursor:pointer;transition:background .2s,border-color .2s}
+.share-actions .download:hover{background:#272032;border-color:#aa8bff}
+.share-actions .download:focus-visible,.share-url:focus-visible{outline:2px solid #aa8bff;outline-offset:4px}
+.share-actions .share-x{background:#f0eee6;border-color:#f0eee6;color:#17151f}
+.share-actions .share-x:hover{background:#dad1ed}
+.share-actions [hidden]{display:none}
+.share-url-label{display:block;color:#aaa8a4;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:24px 0 8px}
+.share-url{font:14px Inter,Arial,sans-serif;background:transparent;border:0;border-bottom:1px solid #ffffff30;padding:8px 0;color:#aaa8a4;width:min(100%,600px);border-radius:0}
 .card-preview{display:block;width:100%;height:auto;margin-top:24px;border-radius:8px}
 .landing{padding:30px 0 100px}
 .landing h1{font-size:clamp(64px,9vw,140px);max-width:1000px}
@@ -60,6 +86,8 @@ footer p{max-width:480px;margin:0}
 
 @media(prefers-reduced-motion:no-preference){.glows{animation:drift 16s ease-in-out infinite alternate}
 .motion-ready [data-reveal]{animation:reveal .65s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i,0)*150ms)}
+.motion-ready [data-beat] [data-reveal]{animation:none}
+.motion-ready [data-beat].in-view [data-reveal]{animation:reveal .65s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i,0)*150ms)}
 .counting .final{opacity:0;animation:restore-number 0s 1.3s forwards}
 .counter{position:absolute;inset:0;animation:hide-counter 0s 1.3s forwards}
 }
@@ -83,26 +111,37 @@ to{opacity:1;translate:0 0}
 @media(max-width:1000px){main{padding:26px 22px}
 nav{font-size:10px;letter-spacing:.1em}
 h1{margin-top:42px}
-.composition{min-height:900px}
+.composition{display:grid;grid-template-columns:1fr 1fr;gap:46px 24px;min-height:0;padding-bottom:60px}
 .record{max-width:none;width:clamp(280px,88vw,360px);left:-20px;top:10px}
-.hero{max-width:90%}
+.hero{position:relative;left:auto;top:auto;max-width:100%;grid-column:1/-1;min-height:360px}
 .number{font-size:clamp(130px,42vw,210px)}
 .number.long{font-size:clamp(90px,29vw,160px)}
 .hero .label{margin-left:40px;font-size:9px}
 .persona{position:absolute;top:calc(clamp(280px,88vw,360px) - 34px);left:40px;font-size:14px;margin:0;padding:9px 20px}
-.stat{max-width:48%}
-.sessions{left:60%;top:400px;max-width:40%}
+.stat{position:relative;inset:auto;max-width:100%}
+.sessions{grid-column:2;grid-row:3}
 .sessions .value{font-size:clamp(40px,13vw,64px)}
-.tokens{left:54%;top:550px}
+.tokens{grid-column:1/-1;grid-row:4}
 .tokens .value{font-size:clamp(34px,12vw,64px)}
-.streak{left:5%;top:420px}
+.streak{grid-column:1;grid-row:3}
 .streak .value{font-size:58px}
 .streak em{font-size:28px}
-.month{left:4%;top:650px}
+.month{grid-column:1/-1;grid-row:5}
 .month .value{font-size:42px}
-.artist{left:20%;top:720px;max-width:75%}
+.artist{grid-column:1/-1;grid-row:2;max-width:100%}
 .artist .value{font-size:26px}
-.category{left:5%;top:820px;font-size:10px}
+.category{position:relative;inset:auto;grid-column:1/-1;grid-row:6;max-width:100%;font-size:10px;margin:0}
+.story-beat{padding:38px 0 44px}
+.timeline{gap:22px;flex-direction:column}
+.timeline li{padding-top:14px}
+.tracklist li{grid-template-columns:28px 1fr;gap:8px 14px;padding:16px 0}
+.tracklist li>span:last-child{grid-column:2}
+.badges{gap:12px}
+.badges .persona{font-size:14px;padding:9px 18px}
+.share-system{margin-top:48px}
+.share-system h3{font-size:36px}
+.share-actions{gap:10px}
+.share-actions .download{padding:11px 18px;font-size:13px}
 .label{font-size:9px;letter-spacing:.18em}
 .extras{padding-top:24px}
 .facts{font-size:13px}

@@ -1,14 +1,25 @@
-import type { Split } from './types.js';
+import type { Split, Stats } from './types.js';
 export const PALETTE = ['#AA8BFF', '#F0EEE6', '#777380', '#45404F'];
-export function headlineLines(persona?: string): [string, string] {
-  switch (persona) {
-    case 'Night owl': return ['You built', 'past midnight.'];
-    case 'Weekend warrior': return ['Your weekends', 'had a side project.'];
-    case 'Early bird': return ['You built', 'before the world woke.'];
-    case '9 to 5er': return ['You made', 'the hours count.'];
-    default: return ['You kept', 'building.'];
-  }
+export const HEADLINES: Record<string, [string, string][]> = {
+  'Night owl': [['You built', 'past midnight.'], ['Your nights', 'had a side project.'], ['After dark,', 'you kept building.']],
+  'Weekend warrior': [['Your weekends', 'had a side project.'], ['Weekends were', 'for building.'], ['Your days off', 'had other plans.']],
+  'Early bird': [['You built', 'before the world woke.'], ['Early hours.', 'A year of building.'], ['You gave mornings', 'a side project.']],
+  '9 to 5er': [['You made', 'the hours count.'], ['You clocked in.', 'You kept building.'], ['Day by day,', 'you kept building.']],
+  'After-hours maker': [['After hours,', 'you kept building.'], ['Your evenings', 'had other plans.'], ['You made time.', 'Then made things.']],
+  'Marathoner': [['Long runs.', 'Real momentum.'], ['You settled in.', 'And kept building.']],
+  'Context Switcher': [['Many projects.', 'One very busy you.'], ['Your year', 'had range.']],
+  'Loyalist': [['You found', 'your headliner.'], ['Same headliner.', 'A year of building.']],
+  'Comeback Kid': [['Back again.', 'And building.'], ['You came back.', 'Then kept going.']],
+  'Sprinter': [['Short bursts.', 'A year of building.'], ['A little time.', 'A lot of starts.']],
+};
+/** FNV-1a over non-private, stable stats. No random, clock or machine-dependent input. */
+export function headlineLines(persona?: string, stats?: Stats): [string, string] {
+  const variants = HEADLINES[persona ?? ''] ?? [['You kept', 'building.'], ['Your year.', 'Still building.']];
+  let hash = 2166136261;
+  if (stats) for (const char of JSON.stringify([stats.year, stats.totalSessions, stats.totalTokens, stats.estimatedHours, stats.activeDays, stats.modelSplit, stats.badges])) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+  return variants[stats ? hash % variants.length : 0]!;
 }
+export const heroNumber = (n: number): string => Math.round(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
 export function headline(persona?: string): string {
   return headlineLines(persona).join(' ');
 }

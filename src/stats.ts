@@ -1,5 +1,6 @@
 import type { Session, Split, Stats } from './types.js';
-import { BUCKETS } from './categories.js';
+import { BUCKETS, dominantGenre } from './categories.js';
+import { enrichStory, type StorySession } from './story.js';
 
 export const GAP_MS = 15 * 60 * 1000;
 const dayKey = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -33,25 +34,38 @@ function split(counts: Record<string, number>): Split[] {
 }
 export function computeStats(input: Session[], year: number, showProjects = false): Stats {
   const sessions = input.filter(s => s.start.getFullYear() === year || s.events?.some(e => e.timestamp.getFullYear() === year));
-  const days = new Map<string, number>(), modelCounts: Record<string, number> = {}, agents: Record<string, number> = Object.create(null), projects: Record<string, number> = Object.create(null), categories: Record<string, number> = {};
+  const days = new Map<string, number>(), modelCounts: Record<string, number> = {}, agents: Record<string, number> = Object.create(null), projects: Record<string, number> = Object.create(null), categories: Record<string, number> = Object.fromEntries([...Object.keys(BUCKETS), 'other'].map(name => [name, 0]));
+  const coverage = new Map<string, { agent: string; records: number; timedRecords: number; tokenRecords: number }>();
   const months = Array.from({ length: 12 }, () => ({ ms: 0, sessions: 0 }));
   const dow = Array<number>(7).fill(0), hours = Array<number>(24).fill(0);
+  const story: StorySession[] = [];
   let ms = 0, inputTokens = 0, outputTokens = 0, reportedTokens = 0, hasCombinedTokens = false, cache = 0, totalSessions = 0, prompts = 0, knownTimes = 0, knownTokens = 0, knownPrompts = 0, manualDays = 0;
   for (const s of sessions) {
     const count = s.reportedSessions ?? 1;
+    const covered = coverage.get(s.agent) ?? { agent: s.agent, records: 0, timedRecords: 0, tokenRecords: 0 };
+    covered.records++; covered.timedRecords += Number(s.timeKnown !== false); covered.tokenRecords += Number(s.tokensKnown !== false || s.reportedTokens !== undefined); coverage.set(s.agent, covered);
     totalSessions += count; agents[s.agent] = (agents[s.agent] ?? 0) + count;
     if (s.promptsKnown !== false) { prompts += s.promptCount; knownPrompts++; }
     if (s.reportedTokens !== undefined) { reportedTokens += s.reportedTokens; hasCombinedTokens = true; knownTokens++; }
     else if (s.tokensKnown !== false) { inputTokens += s.inputTokens; outputTokens += s.outputTokens; knownTokens++; }
     cache += s.cacheReadTokens ?? 0;
     if (s.project && showProjects) projects[s.project] = (projects[s.project] ?? 0) + count;
-    if (s.topicHint && [...Object.keys(BUCKETS), 'other'].includes(s.topicHint)) categories[s.topicHint] = (categories[s.topicHint] ?? 0) + 1;
+    const category = s.topicHint && Object.hasOwn(categories, s.topicHint) ? s.topicHint : 'other';
+    categories[category]!++;
     for (const [model, n] of Object.entries(s.models)) if (n > 0 && Number.isFinite(n)) { const family = modelFamily(model); modelCounts[family] = (modelCounts[family] ?? 0) + n; }
     const events = s.events?.map(e => e.timestamp).filter(d => d.getFullYear() === year).sort((a, b) => +a - +b);
     const duration = events ? activeTime(events, year) : s.activeMs;
     if (s.timeKnown !== false) { ms += duration; knownTimes++; }
     if (s.selfReported) { manualDays = Math.max(manualDays, s.reportedActiveDays ?? 0); continue; }
     const dates = events?.length ? events : [s.start];
+    const sessionModels: Record<string, number> = {};
+    for (const [model, n] of Object.entries(s.models)) if (n > 0 && Number.isFinite(n)) { const family = modelFamily(model); sessionModels[family] = (sessionModels[family] ?? 0) + n; }
+    let run = 0, continuousMs = 0;
+    if (events) for (let i = 1; i < events.length; i++) {
+      const gap = +events[i]! - +events[i - 1]!;
+      run = gap <= GAP_MS ? run + gap : 0; continuousMs = Math.max(continuousMs, run);
+    }
+    story.push({ month: dates[0]!.getMonth(), days: [...new Set(dates.map(dayKey))], project: s.project, category: s.topicHint, duration: s.timeKnown !== false ? duration : undefined, continuousMs, models: sessionModels });
     for (const key of new Set(dates.map(dayKey))) days.set(key, (days.get(key) ?? 0) + 1);
     // One vote per session for the persona, not one per verbose agent log line.
     dow[s.start.getDay()]!++; hours[s.start.getHours()]!++;
@@ -71,6 +85,7 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   const stats: Stats = {
     year, totalSessions, modelSplit: split(modelCounts).slice(0, 3), agentSplit: split(agents), categories, funLines: [],
     selfReported: sessions.some(s => s.selfReported), partialTokens: knownTokens < sessions.length, partialHours: knownTimes < sessions.length,
+    coverage: [...coverage.values()].sort((a, b) => a.agent.localeCompare(b.agent)),
   };
   if (knownPrompts) stats.totalPrompts = prompts;
   if (knownTokens) {
@@ -92,8 +107,9 @@ export function computeStats(input: Session[], year: number, showProjects = fals
     const month = months.map((v, i) => ({ ...v, i })).sort((a, b) => b.ms - a.ms || b.sessions - a.sessions || a.i - b.i)[0]!;
     stats.topMonth = new Date(year, month.i, 1).toLocaleString('en-US', { month: 'long' });
   }
-  if (showProjects && Object.keys(projects).length) stats.topProjects = Object.entries(projects).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([name, sessions]) => ({ name: name.replace(/[\x00-\x1f<>\\/]/g, '').slice(0, 60) || 'Unnamed project', sessions }));
-  stats.category = Object.entries(categories).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+  if (showProjects && Object.keys(projects).length) stats.topProjects = Object.entries(projects).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5).map(([name, sessions]) => ({ name: name.replace(/[\x00-\x1f<>\\/]/g, '').slice(0, 60) || 'Unnamed project', sessions }));
+  stats.category = dominantGenre(categories);
+  enrichStory(stats, story);
   if (stats.estimatedHours !== undefined && stats.agentSplit[0]) stats.funLines.push(`You spent ${stats.estimatedHours} estimated hours with your coding agents this year`);
   if (stats.longestStreak !== undefined) stats.funLines.push(`Your longest streak: ${stats.longestStreak} days`);
   if (stats.topMonth) stats.funLines.push(`Most played month: ${stats.topMonth}`);

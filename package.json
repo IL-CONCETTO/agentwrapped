@@ -1,6 +1,6 @@
 {
   "name": "agentwrapped-cli",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "A local, offline year in review for AI coding agents",
   "type": "module",
   "bin": {
@@ -12,7 +12,7 @@
     "assets"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9.0"
   },
   "license": "MIT",
   "author": "Vinith at IL Co (https://ilco.ilconcetto.org)",
@@ -32,9 +32,12 @@
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
-    "satori": "^0.33.5"
+    "better-sqlite3": "^12.11.1",
+    "satori": "^0.33.5",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.0.0",
     "tsx": "^4.20.0",
     "typescript": "^5.8.0",

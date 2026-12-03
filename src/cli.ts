@@ -9,8 +9,9 @@ import { APP_NAME } from './brand.js';
 import { registry, collect } from './parsers/index.js';
 import { importSessions, manualSession } from './parsers/manual.js';
 import { computeStats } from './stats.js';
-import { renderCard } from './card.js';
+import { renderCards } from './card.js';
 import type { Stats } from './types.js';
+import { GENRE_NAMES } from './categories.js';
 
 const HELP = `${APP_NAME} — your year with coding agents, counted locally
 
@@ -20,7 +21,7 @@ Usage: npx ${APP_NAME} [options]
   --aider-root <dir>   Add an Aider search root (repeatable)
   --manual            Enter self-reported totals for another agent
   --cursor            Enter self-reported Cursor dashboard totals
-  --square            Also write a 1080x1080 card
+  --square            Compatibility option; all three sizes are always written
   --show-projects     Include project basenames in card, JSON, and publish
   --no-publish        Never ask to publish
   --publish           Ask to publish; still requires typing yes in a TTY
@@ -41,7 +42,13 @@ export function summary(s: Stats): string {
   if (s.activeDays !== undefined) out.push(`${s.activeDays} active days${s.selfReported ? ' (self-reported)' : ''}`);
   if (s.persona) out.push(s.persona);
   if (s.modelSplit[0]) out.push(`Your top artist: ${s.modelSplit[0].name} ${s.modelSplit[0].percent}%`);
-  if (s.category) out.push(`Top genre: ${s.category}`);
+  if (s.category) out.push(`Top genre: ${GENRE_NAMES[s.category] ?? s.category}`);
+  out.push(`Genre distribution: ${Object.entries(s.categories).map(([name, count]) => `${name} ${count}`).join(' / ')}`);
+  if (s.badges) out.push(`Badges: ${s.badges.join(' / ')}`);
+  if (s.wildCard) out.push(s.wildCard);
+  if (s.eraLine) out.push(s.eraLine);
+  if (s.modelsTried) out.push(`You tried ${s.modelsTried} model families in ${s.year}.`);
+  if (s.partialHours || s.partialTokens) for (const c of s.coverage ?? []) out.push(`${c.agent} coverage: ${c.timedRecords}/${c.records} timed session records; ${c.tokenRecords}/${c.records} with token usage`);
   out.push(...s.funLines);
   if (s.topProjects) out.push(`Projects: ${s.topProjects.map(p => p.name).join(', ')}`);
   return out.join('\n');
@@ -68,7 +75,7 @@ async function main(): Promise<void> {
     return interactive.question(q);
   };
   try {
-    const found = values.import ? { sessions: await importSessions(values.import), found: [], skippedLines: 0, unreadableFiles: 0 } : await collect(registry(values['aider-root']), year);
+    const found = values.import ? { sessions: await importSessions(values.import), found: [], skippedLines: 0, unreadableFiles: 0, excludedBackgroundSessions: 0 } : await collect(registry(values['aider-root']), year);
     for (const p of found.found) log(`${p.name}: ${p.count} sessions found`);
     const sessions = found.sessions;
     if (values.manual) sessions.push(await manualSession(ask, year));
@@ -82,15 +89,18 @@ async function main(): Promise<void> {
       if (!sessions.length) return;
     }
     const stats = computeStats(sessions, year, values['show-projects']);
+    if (found.excludedBackgroundSessions) { stats.excludedBackgroundSessions = found.excludedBackgroundSessions; log(`Excluded ${found.excludedBackgroundSessions} background Claude-Mem observer sessions (not human coding sessions).`); }
     if (!stats.totalSessions) { log('No sessions in the selected year.'); return; }
     log(summary(stats));
-    const stem = `${APP_NAME}-${year}`;
-    const png = await renderCard(stats);
-    await writeFile(`${stem}.png`, png);
+    const stem = `agentwrapped-${year}`;
+    const cards = await renderCards(stats);
+    await writeFile(`${stem}.png`, cards.wide);
     await writeFile(`${stem}.json`, `${JSON.stringify(stats, null, 2)}\n`);
-    if (values.square) await writeFile(`${stem}-square.png`, await renderCard(stats, true));
+    await writeFile(`${stem}-square.png`, cards.square);
+    await writeFile(`${stem}-story.png`, cards.story);
     log(`Card: ${path.resolve(`${stem}.png`)}`);
-    if (values.square) log(`Square card: ${path.resolve(`${stem}-square.png`)}`);
+    log(`Square card: ${path.resolve(`${stem}-square.png`)}`);
+    log(`Story card: ${path.resolve(`${stem}-story.png`)}`);
     log(`Stats: ${path.resolve(`${stem}.json`)}`);
     if (found.skippedLines) log(`Skipped ${found.skippedLines} unreadable lines`);
     if (found.unreadableFiles) log(`Skipped ${found.unreadableFiles} unreadable files`);
@@ -101,12 +111,12 @@ async function main(): Promise<void> {
       child.on('error', () => log('Could not open the image viewer; open the card file yourself.')); child.unref();
     }
     if (!values['no-publish'] && tty) {
-      log('\nExact stats JSON that would be sent (alongside the PNG shown above):');
+      log('\nExact stats JSON that would be sent (alongside all three PNGs shown above):');
       log(JSON.stringify(stats, null, 2));
       const consent = await ask('Publish a shareable page with link preview? Sends ONLY the stats and card shown above. [y/N] Type yes to confirm: ');
       if (consent.trim().toLowerCase() === 'yes') {
         const { publish, deleteCommand } = await import('./publish.js');
-        const result = await publish(stats, png);
+        const result = await publish(stats, cards);
         log(`Published: ${result.url}`); log(`Delete (save this token; it is not stored locally):\n${deleteCommand(result)}`);
       } else log('Not published.');
     } else if (values.publish && !values['no-publish']) log('Not published: non-interactive runs never publish.');

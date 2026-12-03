@@ -1,5 +1,6 @@
 import type { Stats } from './types.js';
 import { MAX_BODY_BYTES, validPayload } from './schema.js';
+import type { RenderedCards } from './card.js';
 
 /** No default service exists yet. Set this after deploying the included Worker. */
 export const PUBLISH_URL = '';
@@ -13,9 +14,9 @@ export function endpoint(): string {
   return url.origin;
 }
 /** Only the CLI calls this, after a TTY user types yes. No background calls. */
-export async function publish(stats: Stats, card: Buffer): Promise<PublishResult> {
+export async function publish(stats: Stats, cards: RenderedCards): Promise<PublishResult> {
   const origin = endpoint();
-  const payload = { stats, cardPng: card.toString('base64') };
+  const payload = { stats, cardPng: cards.wide.toString('base64'), squarePng: cards.square.toString('base64'), storyPng: cards.story.toString('base64') };
   if (!validPayload(payload)) throw new Error('Publish payload did not match the public stats schema');
   const body = JSON.stringify(payload);
   if (Buffer.byteLength(body) > MAX_BODY_BYTES) throw new Error('Publish payload exceeds 600 KB; keep the card local');

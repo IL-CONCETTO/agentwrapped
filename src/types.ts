@@ -24,7 +24,7 @@ export interface Session {
   promptsKnown?: boolean;
 }
 
-export interface Diagnostics { skippedLines: number; unreadableFiles: number }
+export interface Diagnostics { skippedLines: number; unreadableFiles: number; excludedBackgroundSessions?: number }
 export interface Parser {
   name: string;
   detect(): Promise<boolean>;
@@ -33,6 +33,7 @@ export interface Parser {
 }
 
 export interface Split { name: string; count: number; percent: number }
+export interface Era { startMonth: number; endMonth: number; theme: string; kind: 'genre' | 'model'; sessions: number }
 export interface Stats {
   year: number;
   totalSessions: number;
@@ -52,6 +53,13 @@ export interface Stats {
   dayOfWeek?: number[];
   hourOfDay?: number[];
   persona?: string;
+  badges?: string[];
+  wildCard?: string;
+  eras?: Era[];
+  eraLine?: string;
+  modelsTried?: number;
+  excludedBackgroundSessions?: number;
+  coverage?: { agent: string; records: number; timedRecords: number; tokenRecords: number }[];
   category?: string;
   categories: Record<string, number>;
   funLines: string[];

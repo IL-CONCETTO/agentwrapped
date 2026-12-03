@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker, { type KV } from '../worker/index.js';
 import { computeStats } from '../src/stats.js';
 import { importSessions } from '../src/parsers/manual.js';
-import { renderCard } from '../src/card.js';
+import { renderCards } from '../src/card.js';
 
 test('Worker publish → OG page → PNG → token deletion; TTL, schema, rate limit', async () => {
   const entries = new Map<string, string>(), ttls = new Map<string, number>();
@@ -15,8 +15,9 @@ test('Worker publish → OG page → PNG → token deletion; TTL, schema, rate l
   const env = { WRAPPED: kv };
   const call = (route: string, init?: RequestInit) => worker.fetch(new Request(`https://wrapped.test${route}`, init), env);
   const stats = computeStats(await importSessions('test/fixtures/demo.json'), 2026);
-  const png = await renderCard(stats);
-  const body = JSON.stringify({ stats, cardPng: png.toString('base64') });
+  const cards = await renderCards(stats), png = cards.wide;
+  const payload = { stats, cardPng: png.toString('base64'), squarePng: cards.square.toString('base64'), storyPng: cards.story.toString('base64') };
+  const body = JSON.stringify(payload);
   const post = () => call('/api/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
   const response = await post(); assert.equal(response.status, 201);
   const { url, deleteToken } = await response.json() as { url: string; deleteToken: string };
@@ -28,11 +29,19 @@ test('Worker publish → OG page → PNG → token deletion; TTL, schema, rate l
   assert.match(page, /made by IL Co/); assert.match(page, /handoff layer for AI agents/); assert.doesNotMatch(page, /private-orbit|fictional/);
   const card = await call(`${route}/card.png`);
   assert.equal(card.headers.get('content-type'), 'image/png'); assert.deepEqual(Buffer.from(await card.arrayBuffer()), png);
+  for (const size of ['square', 'story'] as const) {
+    const asset = await call(`${route}/card-${size}.png`);
+    assert.equal(asset.headers.get('content-type'), 'image/png');
+    assert.deepEqual(Buffer.from(await asset.arrayBuffer()), cards[size]);
+    assert.match(asset.headers.get('content-disposition')!, new RegExp(`agentwrapped-2026-${size}.png`));
+  }
   assert.ok([...ttls.values()].includes(365 * 86400));
   assert.ok(![...entries.values()].some(value => value.includes(deleteToken)));
   const denied = await call(`/api${route}`, { method: 'DELETE', headers: { authorization: 'Bearer wrong' } }); assert.equal(denied.status, 403);
   const deleted = await call(`/api${route}`, { method: 'DELETE', headers: { authorization: `Bearer ${deleteToken}` } }); assert.equal(deleted.status, 200);
   assert.equal((await call(route)).status, 404); assert.equal((await call(`${route}/card.png`)).status, 404);
+  assert.equal((await call(`${route}/card-square.png`)).status, 404);
+  assert.equal((await call(`${route}/card-story.png`)).status, 404);
   const invalid = await call('/api/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ stats, cardPng: png.toString('base64'), raw: 'no' }) }); assert.equal(invalid.status, 400);
   const oversize = await call('/api/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ' '.repeat(614401) }); assert.equal(oversize.status, 413);
   for (let i = 0; i < 4; i++) assert.equal((await post()).status, 201);

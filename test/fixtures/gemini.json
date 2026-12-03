@@ -1,0 +1,13 @@
+{
+  "sessionId": "gemini-legacy",
+  "projectHash": "not-a-project-name",
+  "startTime": "2026-06-01T12:00:00Z",
+  "lastUpdated": "2026-06-01T12:10:00Z",
+  "directories": ["C:\\Users\\fixture\\code\\gemini-work"],
+  "messages": [
+    {"id":"old","type":"user","timestamp":"2025-06-01T12:00:00Z","content":"fix old year"},
+    {"id":"user-1","type":"user","timestamp":"2026-06-01T12:00:00Z","content":[{"text":"<system-reminder>error fix boilerplate</system-reminder> Build a new theme"}]},
+    {"id":"answer-1","type":"gemini","timestamp":"2026-06-01T12:08:00Z","model":"gemini-2.5-pro","tokens":{"input":100,"output":10,"cached":20,"thoughts":2}},
+    {"id":"answer-1","type":"gemini","timestamp":"2026-06-01T12:10:00Z","model":"gemini-2.5-pro","tokens":{"input":120,"output":20,"cached":30,"thoughts":5}}
+  ]
+}

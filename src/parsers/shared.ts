@@ -1,10 +1,28 @@
 import { createReadStream } from 'node:fs';
-import { access, opendir } from 'node:fs/promises';
+import { access, opendir, readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import path from 'node:path';
 import type { Diagnostics, Session } from '../types.js';
 
 export const diagnostics = (): Diagnostics => ({ skippedLines: 0, unreadableFiles: 0 });
+export async function jsonObject(file: string, diag: Diagnostics): Promise<any | undefined> {
+  let source: string;
+  try { source = await readFile(file, 'utf8'); } catch { diag.unreadableFiles++; return; }
+  try {
+    const value = JSON.parse(source);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
+    return value;
+  } catch { diag.skippedLines++; }
+}
+export const projectBasename = (value: unknown): string | undefined => typeof value === 'string' && value.trim() ? path.win32.basename(value.trim().replace(/\//g, '\\')) : undefined;
+export function milliseconds(value: unknown): Date | undefined {
+  const timestamp = typeof value === 'number' && Number.isFinite(value) ? new Date(value) : date(value);
+  return timestamp && Number.isFinite(+timestamp) ? timestamp : undefined;
+}
+export function finishSession(s: Session): void {
+  s.events!.sort((a, b) => +a.timestamp - +b.timestamp);
+  if (s.events!.length) { s.start = s.events![0]!.timestamp; s.end = s.events!.at(-1)!.timestamp; }
+}
 export async function exists(p: string): Promise<boolean> {
   try { await access(p); return true; } catch { return false; }
 }

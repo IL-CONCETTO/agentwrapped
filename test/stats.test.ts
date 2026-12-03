@@ -34,3 +34,11 @@ test('user-controlled agent and project names cannot collide with object prototy
   assert.equal(stats.agentSplit[0]!.count, 1);
   assert.deepEqual(stats.topProjects, [{ name: 'constructor', sessions: 1 }]);
 });
+test('genre needs ten classified sessions, forty percent and a unique leader; other never wins', () => {
+  const topics = (counts: Record<string, number>) => Object.entries(counts).flatMap(([topicHint, count]) => Array.from({ length: count }, () => s('2026-01-01', { topicHint })));
+  assert.equal(computeStats(topics({ 'bug fix': 9 }), 2026).category, undefined);
+  assert.equal(computeStats(topics({ 'bug fix': 4, tests: 3, docs: 3, other: 90 }), 2026).category, 'bug fix');
+  assert.equal(computeStats(topics({ 'bug fix': 3, tests: 3, docs: 2, refactor: 2 }), 2026).category, undefined);
+  assert.equal(computeStats(topics({ 'bug fix': 5, tests: 5 }), 2026).category, undefined);
+  assert.equal(computeStats(topics({ other: 30 }), 2026).category, undefined);
+});
