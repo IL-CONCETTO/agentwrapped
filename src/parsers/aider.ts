@@ -1,5 +1,6 @@
 import path from 'node:path';
 import os from 'node:os';
+import { lstat } from 'node:fs/promises';
 import type { Parser, Session } from '../types.js';
 import { categorize } from '../categories.js';
 import { date, diagnostics, exists, lines, newSession, walk } from './shared.js';
@@ -17,7 +18,7 @@ export function aiderParser(roots = aiderRoots(), cwd = process.cwd()): Parser {
     const found = new Set<string>();
     for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
       const file = path.join(dir, '.aider.chat.history.md');
-      if (await exists(file)) found.add(file);
+      try { if ((await lstat(file)).isFile()) found.add(file); } catch { /* Missing histories are normal. */ }
       if (dir === path.dirname(dir)) break;
     }
     for (const root of roots) for await (const f of walk(root, n => n === '.aider.chat.history.md', 4)) found.add(f);
