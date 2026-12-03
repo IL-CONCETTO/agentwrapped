@@ -100,6 +100,8 @@ Published pages have absolute Open Graph images and Twitter large-image tags. Th
 
 ## Run the Worker locally
 
+The CLI supports Node 20+. Worker development and deployment use the bundled current Wrangler and require **Node 22.12 or newer**; switch Node versions before running these commands.
+
 ```sh
 npm run demo
 npm run worker:dev
