@@ -2,7 +2,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
 import type { Parser, Session } from '../types.js';
-import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, textContent, walk } from './shared.js';
+import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
 
 export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude'), 'projects')): Parser {
   const diag = diagnostics();
@@ -39,7 +39,7 @@ export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? p
           const s = current ?? newSession('Claude Code', id, ts);
           sessions.set(id, s);
           addEvent(s, ts);
-          if (typeof row.cwd === 'string') s.project = path.win32.basename(row.cwd);
+          setProject(s, row.cwd);
           if (user) {
             s.promptCount++;
             if (!s.topicHint) s.topicHint = categorize(textContent(row.message?.content));

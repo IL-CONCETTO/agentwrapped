@@ -10,6 +10,8 @@ export interface Session {
   outputTokens: number;
   models: Record<string, number>;
   project?: string;
+  /** Private directory digest for counting; never copied into public stats. */
+  projectKey?: string;
   promptCount: number;
   /** A category key only. Parsers discard the raw first prompt immediately. */
   topicHint?: string;

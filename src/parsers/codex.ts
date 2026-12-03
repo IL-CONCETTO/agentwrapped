@@ -2,7 +2,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
 import type { Parser, Session } from '../types.js';
-import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, textContent, walk } from './shared.js';
+import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
 
 export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedir(), '.codex')): Parser {
   const diag = diagnostics();
@@ -23,7 +23,7 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
             if (!start) continue;
             const id = typeof p.id === 'string' ? p.id : file;
             s = newSession('Codex CLI', id, start);
-            if (typeof p.cwd === 'string') s.project = path.basename(p.cwd);
+            setProject(s, p.cwd);
             if (typeof p.model === 'string') model = p.model;
             continue;
           }

@@ -3,7 +3,7 @@ import os from 'node:os';
 import { lstat } from 'node:fs/promises';
 import type { Parser, Session } from '../types.js';
 import { categorize } from '../categories.js';
-import { date, diagnostics, exists, lines, newSession, walk } from './shared.js';
+import { date, diagnostics, exists, lines, newSession, setProject, walk } from './shared.js';
 
 export function aiderRoots(extra: string[] = []): string[] {
   const roots = [...extra, ...['code', 'projects', 'dev', 'src', 'Documents'].map(n => path.join(os.homedir(), n))];
@@ -38,7 +38,7 @@ export function aiderParser(roots = aiderRoots(), cwd = process.cwd()): Parser {
             const ts = date(start[1]!.replace(' ', 'T'));
             s = ts?.getFullYear() === year ? newSession('Aider', `${file}:${start[1]}`, ts) : undefined;
             model = undefined;
-            if (s) { s.project = path.basename(path.dirname(file)); s.events = undefined; }
+            if (s) { setProject(s, path.dirname(file)); s.events = undefined; }
           } else if (s) {
             if (line.startsWith('#### ')) { s.promptCount++; s.topicHint ??= categorize(line.slice(5)); }
             const m = /^> Model: (.+)/.exec(line);

@@ -65,7 +65,7 @@ export function computeStats(input: Session[], year: number, showProjects = fals
       const gap = +events[i]! - +events[i - 1]!;
       run = gap <= GAP_MS ? run + gap : 0; continuousMs = Math.max(continuousMs, run);
     }
-    story.push({ month: dates[0]!.getMonth(), days: [...new Set(dates.map(dayKey))], project: s.project, category: s.topicHint, duration: s.timeKnown !== false ? duration : undefined, continuousMs, models: sessionModels });
+    story.push({ month: dates[0]!.getMonth(), days: [...new Set(dates.map(dayKey))], project: s.projectKey ?? s.project, category: s.topicHint, duration: s.timeKnown !== false ? duration : undefined, continuousMs, models: sessionModels });
     for (const key of new Set(dates.map(dayKey))) days.set(key, (days.get(key) ?? 0) + 1);
     // One vote per session for the persona, not one per verbose agent log line.
     dow[s.start.getDay()]!++; hours[s.start.getHours()]!++;

@@ -3,7 +3,7 @@ import os from 'node:os';
 import { readFile } from 'node:fs/promises';
 import { categorize } from '../categories.js';
 import type { Parser } from '../types.js';
-import { addEvent, date, diagnostics, exists, finishSession, jsonLines, jsonObject, newSession, num, projectBasename, walk } from './shared.js';
+import { addEvent, date, diagnostics, exists, finishSession, jsonLines, jsonObject, newSession, num, setProject, walk } from './shared.js';
 
 interface Message {
   id: string; type: string; timestamp?: Date; topic?: string;
@@ -23,7 +23,8 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
       files.sort((a, b) => Number(b.endsWith('.jsonl')) - Number(a.endsWith('.jsonl')) || a.localeCompare(b));
       const seen = new Set<string>();
       for (const file of files) {
-        let id: string | undefined, start: Date | undefined, kind = 'main', project: string | undefined;
+        let id: string | undefined, start: Date | undefined, kind = 'main';
+        const project: Pick<import('../types.js').Session, 'project' | 'projectKey'> = {};
         const messages = new Map<string, Message>();
         const upsert = (row: any) => {
           if (!row || typeof row.id !== 'string' || !['user', 'gemini'].includes(row.type)) return;
@@ -39,7 +40,7 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
           if (typeof row?.sessionId === 'string') id = row.sessionId;
           start = date(row?.startTime) ?? start;
           if (typeof row?.kind === 'string') kind = row.kind;
-          if (Array.isArray(row?.directories)) project ??= projectBasename(row.directories[0]);
+          if (!project.project && Array.isArray(row?.directories)) setProject(project, row.directories[0]);
         };
         const patch = (row: any) => {
           if (!row || typeof row.id !== 'string') return;
@@ -72,10 +73,10 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
         else { const row = await jsonObject(file, diag); if (row) processRow(row); }
         if (!id || !start || kind === 'subagent' || seen.has(id)) continue;
         seen.add(id);
-        if (!project) {
-          try { project = projectBasename(await readFile(path.join(path.dirname(path.dirname(file)), '.project_root'), 'utf8')); } catch { /* Legacy project hashes are not names. */ }
+        if (!project.project) {
+          try { setProject(project, await readFile(path.join(path.dirname(path.dirname(file)), '.project_root'), 'utf8')); } catch { /* Legacy project hashes are not names. */ }
         }
-        const s = newSession('Gemini CLI', id, start); s.project = project;
+        const s = Object.assign(newSession('Gemini CLI', id, start), project);
         for (const row of messages.values()) {
           if (!row.timestamp || row.timestamp.getFullYear() !== year) continue;
           addEvent(s, row.timestamp);

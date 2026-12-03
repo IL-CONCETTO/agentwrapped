@@ -2,7 +2,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
 import type { Parser, Session } from '../types.js';
-import { addEvent, diagnostics, exists, finishSession, jsonObject, milliseconds, newSession, num, projectBasename, walk } from './shared.js';
+import { addEvent, diagnostics, exists, finishSession, jsonObject, milliseconds, newSession, num, setProject, walk } from './shared.js';
 
 /** OpenCode uses XDG data on Windows too; older Windows installations may use AppData. */
 export function opencodeRoots(home = os.homedir(), env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): string[] {
@@ -72,7 +72,7 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
               seen.add(meta.id);
               const start = milliseconds(meta.time_created);
               if (!start || meta.parent_id) continue;
-              const s = newSession('OpenCode', meta.id, start); s.project = projectBasename(meta.directory);
+              const s = newSession('OpenCode', meta.id, start); setProject(s, meta.directory);
               for (const stored of readMessages.iterate(meta.id) as Iterable<any>) {
                 const row = parseData(stored.data); if (!row) continue;
                 row.type ??= stored.type; row.time ??= { created: stored.time_created };
@@ -95,7 +95,7 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
         seen.add(meta.id);
         const start = milliseconds(meta.time?.created);
         if (!start || meta.parentID) continue;
-        const s = newSession('OpenCode', meta.id, start); s.project = projectBasename(meta.directory);
+        const s = newSession('OpenCode', meta.id, start); setProject(s, meta.directory);
         const rows: any[] = [];
         for await (const messageFile of walk(path.join(root, 'storage', 'message', meta.id), n => n.endsWith('.json'), 0)) {
           const row = await jsonObject(messageFile, diag); if (row && safeID(row.id)) rows.push(row);

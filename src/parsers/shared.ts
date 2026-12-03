@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs';
 import { access, opendir, readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import type { Diagnostics, Session } from '../types.js';
 
 export const diagnostics = (): Diagnostics => ({ skippedLines: 0, unreadableFiles: 0 });
@@ -15,6 +16,14 @@ export async function jsonObject(file: string, diag: Diagnostics): Promise<any |
   } catch { diag.skippedLines++; }
 }
 export const projectBasename = (value: unknown): string | undefined => typeof value === 'string' && value.trim() ? path.win32.basename(value.trim().replace(/\//g, '\\')) : undefined;
+export function setProject(s: Pick<Session, 'project' | 'projectKey'>, directory: unknown): void {
+  const name = projectBasename(directory);
+  if (!name || typeof directory !== 'string') return;
+  const windows = /^(?:[a-z]:[\\/]|\\\\|\/\/)/i.test(directory);
+  const normalized = (windows ? path.win32 : path.posix).normalize(directory.trim()).replace(/[\\/]+$/, '');
+  s.project = name;
+  s.projectKey = createHash('sha256').update(windows ? normalized.toLowerCase() : normalized).digest('hex');
+}
 export function milliseconds(value: unknown): Date | undefined {
   const timestamp = typeof value === 'number' && Number.isFinite(value) ? new Date(value) : date(value);
   return timestamp && Number.isFinite(+timestamp) ? timestamp : undefined;
