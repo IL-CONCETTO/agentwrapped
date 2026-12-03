@@ -1,0 +1,1346 @@
+[
+  {
+    "agent": "Claude Code",
+    "start": "2026-01-01T22:00:00.000Z",
+    "end": "2026-01-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-01-02T22:00:00.000Z",
+    "end": "2026-01-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-01-03T22:00:00.000Z",
+    "end": "2026-01-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-01-04T22:00:00.000Z",
+    "end": "2026-01-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-01-05T22:00:00.000Z",
+    "end": "2026-01-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-01-06T22:00:00.000Z",
+    "end": "2026-01-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-01-07T22:00:00.000Z",
+    "end": "2026-01-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-01-08T22:00:00.000Z",
+    "end": "2026-01-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-02-01T22:00:00.000Z",
+    "end": "2026-02-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-02-02T22:00:00.000Z",
+    "end": "2026-02-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-02-03T22:00:00.000Z",
+    "end": "2026-02-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-02-04T22:00:00.000Z",
+    "end": "2026-02-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-02-05T22:00:00.000Z",
+    "end": "2026-02-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-02-06T22:00:00.000Z",
+    "end": "2026-02-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-02-07T22:00:00.000Z",
+    "end": "2026-02-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-02-08T22:00:00.000Z",
+    "end": "2026-02-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-03-01T22:00:00.000Z",
+    "end": "2026-03-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-03-02T22:00:00.000Z",
+    "end": "2026-03-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-03-03T22:00:00.000Z",
+    "end": "2026-03-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-03-04T22:00:00.000Z",
+    "end": "2026-03-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-03-05T22:00:00.000Z",
+    "end": "2026-03-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-03-06T22:00:00.000Z",
+    "end": "2026-03-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-03-07T22:00:00.000Z",
+    "end": "2026-03-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-03-08T22:00:00.000Z",
+    "end": "2026-03-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-04-01T22:00:00.000Z",
+    "end": "2026-04-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-04-02T22:00:00.000Z",
+    "end": "2026-04-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-04-03T22:00:00.000Z",
+    "end": "2026-04-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-04-04T22:00:00.000Z",
+    "end": "2026-04-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-04-05T22:00:00.000Z",
+    "end": "2026-04-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-04-06T22:00:00.000Z",
+    "end": "2026-04-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-04-07T22:00:00.000Z",
+    "end": "2026-04-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-04-08T22:00:00.000Z",
+    "end": "2026-04-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-05-01T22:00:00.000Z",
+    "end": "2026-05-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-05-02T22:00:00.000Z",
+    "end": "2026-05-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-05-03T22:00:00.000Z",
+    "end": "2026-05-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-05-04T22:00:00.000Z",
+    "end": "2026-05-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-05-05T22:00:00.000Z",
+    "end": "2026-05-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-05-06T22:00:00.000Z",
+    "end": "2026-05-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-05-07T22:00:00.000Z",
+    "end": "2026-05-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-05-08T22:00:00.000Z",
+    "end": "2026-05-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-06-01T22:00:00.000Z",
+    "end": "2026-06-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-06-02T22:00:00.000Z",
+    "end": "2026-06-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-06-03T22:00:00.000Z",
+    "end": "2026-06-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-06-04T22:00:00.000Z",
+    "end": "2026-06-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-06-05T22:00:00.000Z",
+    "end": "2026-06-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-06-06T22:00:00.000Z",
+    "end": "2026-06-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-06-07T22:00:00.000Z",
+    "end": "2026-06-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-06-08T22:00:00.000Z",
+    "end": "2026-06-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-07-01T22:00:00.000Z",
+    "end": "2026-07-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-07-02T22:00:00.000Z",
+    "end": "2026-07-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-07-03T22:00:00.000Z",
+    "end": "2026-07-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-07-04T22:00:00.000Z",
+    "end": "2026-07-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-07-05T22:00:00.000Z",
+    "end": "2026-07-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-07-06T22:00:00.000Z",
+    "end": "2026-07-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-07-07T22:00:00.000Z",
+    "end": "2026-07-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-07-08T22:00:00.000Z",
+    "end": "2026-07-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-08-01T22:00:00.000Z",
+    "end": "2026-08-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-08-02T22:00:00.000Z",
+    "end": "2026-08-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-08-03T22:00:00.000Z",
+    "end": "2026-08-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-08-04T22:00:00.000Z",
+    "end": "2026-08-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-08-05T22:00:00.000Z",
+    "end": "2026-08-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-08-06T22:00:00.000Z",
+    "end": "2026-08-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-08-07T22:00:00.000Z",
+    "end": "2026-08-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-08-08T22:00:00.000Z",
+    "end": "2026-08-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-09-01T22:00:00.000Z",
+    "end": "2026-09-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-09-02T22:00:00.000Z",
+    "end": "2026-09-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-09-03T22:00:00.000Z",
+    "end": "2026-09-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-09-04T22:00:00.000Z",
+    "end": "2026-09-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-09-05T22:00:00.000Z",
+    "end": "2026-09-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-09-06T22:00:00.000Z",
+    "end": "2026-09-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-09-07T22:00:00.000Z",
+    "end": "2026-09-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-09-08T22:00:00.000Z",
+    "end": "2026-09-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-10-01T22:00:00.000Z",
+    "end": "2026-10-01T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-10-02T22:00:00.000Z",
+    "end": "2026-10-02T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-10-03T22:00:00.000Z",
+    "end": "2026-10-03T22:50:00.000Z",
+    "activeMs": 16200000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-10-04T22:00:00.000Z",
+    "end": "2026-10-04T22:50:00.000Z",
+    "activeMs": 18000000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-10-05T22:00:00.000Z",
+    "end": "2026-10-05T22:50:00.000Z",
+    "activeMs": 19800000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-10-06T22:00:00.000Z",
+    "end": "2026-10-06T22:50:00.000Z",
+    "activeMs": 21600000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-10-07T22:00:00.000Z",
+    "end": "2026-10-07T22:50:00.000Z",
+    "activeMs": 23400000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-10-08T22:00:00.000Z",
+    "end": "2026-10-08T22:50:00.000Z",
+    "activeMs": 25200000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-11-01T22:00:00.000Z",
+    "end": "2026-11-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-11-02T22:00:00.000Z",
+    "end": "2026-11-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-11-03T22:00:00.000Z",
+    "end": "2026-11-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-11-04T22:00:00.000Z",
+    "end": "2026-11-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-11-05T22:00:00.000Z",
+    "end": "2026-11-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-11-06T22:00:00.000Z",
+    "end": "2026-11-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-11-07T22:00:00.000Z",
+    "end": "2026-11-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-11-08T22:00:00.000Z",
+    "end": "2026-11-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-12-01T22:00:00.000Z",
+    "end": "2026-12-01T22:50:00.000Z",
+    "activeMs": 1800000,
+    "inputTokens": 32337,
+    "outputTokens": 3401,
+    "models": {
+      "claude-sonnet-4-5": 35738
+    },
+    "promptCount": 4,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-12-02T22:00:00.000Z",
+    "end": "2026-12-02T22:50:00.000Z",
+    "activeMs": 3600000,
+    "inputTokens": 33674,
+    "outputTokens": 3802,
+    "models": {
+      "claude-sonnet-4-5": 37476
+    },
+    "promptCount": 5,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-12-03T22:00:00.000Z",
+    "end": "2026-12-03T22:50:00.000Z",
+    "activeMs": 5400000,
+    "inputTokens": 35011,
+    "outputTokens": 4203,
+    "models": {
+      "claude-sonnet-4-5": 39214
+    },
+    "promptCount": 6,
+    "project": "private-orbit",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-12-04T22:00:00.000Z",
+    "end": "2026-12-04T22:50:00.000Z",
+    "activeMs": 7200000,
+    "inputTokens": 36348,
+    "outputTokens": 4604,
+    "models": {
+      "claude-sonnet-4-5": 40952
+    },
+    "promptCount": 7,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Claude Code",
+    "start": "2026-12-05T22:00:00.000Z",
+    "end": "2026-12-05T22:50:00.000Z",
+    "activeMs": 9000000,
+    "inputTokens": 37685,
+    "outputTokens": 5005,
+    "models": {
+      "claude-sonnet-4-5": 42690
+    },
+    "promptCount": 8,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-12-06T22:00:00.000Z",
+    "end": "2026-12-06T22:50:00.000Z",
+    "activeMs": 10800000,
+    "inputTokens": 39022,
+    "outputTokens": 5406,
+    "models": {
+      "gpt-5-codex": 44428
+    },
+    "promptCount": 9,
+    "project": "private-atlas",
+    "topicHint": "add a feature"
+  },
+  {
+    "agent": "Codex CLI",
+    "start": "2026-12-07T22:00:00.000Z",
+    "end": "2026-12-07T22:50:00.000Z",
+    "activeMs": 12600000,
+    "inputTokens": 40359,
+    "outputTokens": 5807,
+    "models": {
+      "gpt-5-codex": 46166
+    },
+    "promptCount": 10,
+    "project": "private-orbit",
+    "topicHint": "fix a fictional bug"
+  },
+  {
+    "agent": "Aider",
+    "start": "2026-12-08T22:00:00.000Z",
+    "end": "2026-12-08T22:50:00.000Z",
+    "activeMs": 14400000,
+    "inputTokens": 41696,
+    "outputTokens": 6208,
+    "models": {
+      "gemini-2.5-pro": 47904
+    },
+    "promptCount": 11,
+    "project": "private-atlas",
+    "topicHint": "fix a fictional bug"
+  }
+]

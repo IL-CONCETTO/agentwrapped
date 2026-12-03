@@ -1,0 +1,7 @@
+{"type":"user","timestamp":"2026-02-02T22:00:00","sessionId":"fake-claude","uuid":"u1","cwd":"/fake/private-repo","message":{"role":"user","content":"Fix the fictional login bug"}}
+{"type":"assistant","timestamp":"2026-02-02T22:10:00","sessionId":"fake-claude","message":{"id":"m1","model":"claude-sonnet-4-5","usage":{"input_tokens":100,"cache_creation_input_tokens":20,"cache_read_input_tokens":500,"output_tokens":80}}}
+{"type":"assistant","timestamp":"2026-02-02T22:10:00","sessionId":"fake-claude","message":{"id":"m1","model":"claude-sonnet-4-5","usage":{"input_tokens":100,"output_tokens":80}}}
+{"type":"assistant","timestamp":"2026-02-02T22:15:00","sessionId":"fake-claude","isSidechain":true,"message":{"id":"side","usage":{"input_tokens":9000}}}
+{"type":"assistant","timestamp":"2026-02-02T23:00:00","sessionId":"fake-claude","message":{"id":"m2","model":"claude-sonnet-4-5","usage":{"input_tokens":40,"output_tokens":10}}}
+not valid JSON
+{"type":"user","timestamp":"2025-01-01T01:00:00","sessionId":"old","message":{"content":"old"}}

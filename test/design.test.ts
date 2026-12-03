@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { SERIF_FONT } from '../worker/font.js';
+import { runInNewContext } from 'node:vm';
+import { Resvg } from '@resvg/resvg-js';
+import { modelRing } from '../src/design.js';
+import { publishedPage, landingPage } from '../worker/pages.js';
+import { computeStats } from '../src/stats.js';
+import { importSessions } from '../src/parsers/manual.js';
+
+test('inline web font is the bundled WOFF2 without any prefix or corruption', async () => {
+  const font = Buffer.from(SERIF_FONT, 'base64');
+  assert.equal(font.subarray(0, 4).toString(), 'wOF2');
+  assert.deepEqual(font, await readFile('assets/InstrumentSerif-Latin.woff2'));
+});
+test('rasterized model ring actually dedicates 58.6% of its circumference to Claude', () => {
+  const rendered = new Resvg(modelRing([{ name: 'Claude', percent: 58.6, count: 586 }, { name: 'GPT', percent: 30, count: 300 }, { name: 'Gemini', percent: 11.4, count: 114 }], 400)).render();
+  const pixels = rendered.pixels; let violet = 0, colored = 0;
+  for (let degrees = 0; degrees < 3600; degrees++) {
+    const angle = degrees / 10 * Math.PI / 180;
+    const x = Math.round(200 + 192 * Math.cos(angle)), y = Math.round(200 + 192 * Math.sin(angle));
+    const i = (y * 400 + x) * 4;
+    const [r, g, b, a] = pixels.slice(i, i + 4);
+    if (a! > 20) { colored++; if (b! > r! * 1.25 && b! > g! * 1.5) violet++; }
+  }
+  const percent = violet / colored * 100;
+  assert.ok(Math.abs(percent - 58.6) < 1, `Rasterized violet arc was ${percent.toFixed(2)}%`);
+});
+test('counter clamps an earlier animation-frame timestamp to zero and reaches the final value', async () => {
+  const html = await publishedPage({ year: 2026, totalSessions: 1, estimatedHours: 240, modelSplit: [], agentSplit: [], categories: {}, funLines: [], selfReported: false, partialHours: false, partialTokens: false }, 'abcdefghij', 'https://example.test').text();
+  const queue: ((now: number) => void)[] = [];
+  const classes = { add() {}, remove() {} };
+  let removed = false;
+  const counter = { textContent: '', className: '', setAttribute() {}, remove() { removed = true; } };
+  const hero = { dataset: { number: '240' }, classList: classes, append() {} };
+  runInNewContext(/<script[^>]*>([\s\S]*?)<\/script>/.exec(html)![1]!, {
+    document: { documentElement: { classList: classes }, querySelector: (selector: string) => selector === '[data-number]' ? hero : undefined, createElement: () => counter },
+    matchMedia: () => ({ matches: false }), performance: { now: () => 1005 }, requestAnimationFrame: (callback: (now: number) => void) => queue.push(callback),
+  });
+  queue.shift()!(1000);
+  assert.equal(counter.textContent, '0');
+  queue.shift()!(1605);
+  assert.equal(counter.textContent, '210');
+  queue.shift()!(2205);
+  assert.equal(counter.textContent, '240');
+  assert.equal(removed, true);
+});
+test('pages keep final stats server-rendered, animations optional, inline assets under 60KB', async () => {
+  const stats = computeStats(await importSessions('test/fixtures/demo.json'), 2026);
+  const response = publishedPage(stats, 'abcdefghij', 'https://wrapped.test');
+  const html = await response.text();
+  assert.match(html, /data-number="240"><span class="final">240<\/span>/);
+  assert.match(html, /prefers-reduced-motion:reduce/); assert.match(html, /1200/); assert.match(html, /150ms/);
+  assert.match(response.headers.get('content-security-policy')!, /script-src 'nonce-/);
+  assert.ok(Buffer.byteLength(html) < 60000, `Page is ${Buffer.byteLength(html)} bytes`);
+  assert.ok(Buffer.byteLength(await landingPage().text()) < 60000);
+  assert.doesNotMatch(html, /<script[^>]+src=|https:\/\/fonts\./);
+});

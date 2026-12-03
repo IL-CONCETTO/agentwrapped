@@ -1,0 +1,10 @@
+{"sessionId":"gemini-modern","projectHash":"project-id","startTime":"2026-06-02T12:00:00Z","kind":"main"}
+{"id":"u1","type":"user","timestamp":"2026-06-02T12:00:00Z","content":"fix fixture"}
+{"id":"a1","type":"gemini","timestamp":"2026-06-02T12:05:00Z","model":"gemini-3-pro","tokens":{"input":50,"output":1,"cached":10,"thoughts":2}}
+{"id":"discarded-user","type":"user","timestamp":"2026-06-02T12:10:00Z","content":"build ignored"}
+{"id":"discarded-answer","type":"gemini","timestamp":"2026-06-02T12:11:00Z","model":"gemini-3-pro","tokens":{"input":9000,"output":9000}}
+{"$rewindTo":"discarded-user"}
+{"id":"u3","type":"user","timestamp":"2026-06-02T12:10:00Z","content":"add another theme"}
+{"id":"a3","type":"gemini","timestamp":"2026-06-02T12:12:00Z","model":"gemini-3-pro","tokens":{"input":200,"output":30,"cached":100,"thoughts":5}}
+{"$patch":{"id":"u1","content":[{"text":"test the prefix handling"}],"removeIds":["u3"],"orderIds":["a3","u1","a1"]}}
+not-json
