@@ -4,6 +4,7 @@ import { categorize } from '../categories.js';
 
 export type Ask = (question: string) => Promise<string>;
 const safeName = (s: unknown): s is string => typeof s === 'string' && s.length > 0 && s.length <= 60 && !/[\x00-\x1f<>\\/]/.test(s);
+const importDate = (value: string): Date => new Date(/^\d{4}-\d\d-\d\d$/.test(value) ? `${value}T00:00:00` : value);
 function number(value: unknown, name: string, fallback?: number): number {
   if (value === undefined && fallback !== undefined) return fallback;
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1e15) throw new Error(`Invalid ${name} in import`);
@@ -16,7 +17,7 @@ export async function importSessions(file: string): Promise<Session[]> {
   if (!Array.isArray(rows) || rows.length > 100000) throw new Error('Import must be an array of at most 100000 sessions');
   return rows.map((r: any, i) => {
     if (!r || !safeName(r.agent)) throw new Error('Invalid agent name in import (max 60 characters, no paths)');
-    const start = new Date(r.start), end = new Date(r.end ?? r.start);
+    const start = importDate(r.start), end = importDate(r.end ?? r.start);
     if (!Number.isFinite(+start) || !Number.isFinite(+end) || end < start) throw new Error('Invalid date in import');
     const models: Record<string, number> = {};
     for (const [k, v] of Object.entries(r.models ?? {})) { if (!safeName(k)) throw new Error('Invalid model in import'); models[k] = number(v, 'model tokens'); }
@@ -36,7 +37,7 @@ export async function importSessions(file: string): Promise<Session[]> {
     if (r.reportedTokens !== undefined) s.reportedTokens = number(r.reportedTokens, 'reportedTokens');
     if (r.events !== undefined) {
       if (!Array.isArray(r.events)) throw new Error('Invalid events in import');
-      s.events = r.events.map((e: any) => { const timestamp = new Date(typeof e === 'string' ? e : e?.timestamp); if (!Number.isFinite(+timestamp)) throw new Error('Invalid event date in import'); return { timestamp }; });
+      s.events = r.events.map((e: any) => { const timestamp = importDate(typeof e === 'string' ? e : e?.timestamp); if (!Number.isFinite(+timestamp)) throw new Error('Invalid event date in import'); return { timestamp }; });
       s.timeKnown = s.events!.length > 1;
     }
     return s;
