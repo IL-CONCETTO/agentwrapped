@@ -2,7 +2,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { readFile } from 'node:fs/promises';
 import { categorize } from '../categories.js';
-import type { Parser } from '../types.js';
+import type { Parser, Session } from '../types.js';
 import { addEvent, date, diagnostics, exists, finishSession, jsonLines, jsonObject, newSession, num, setProject, walk } from './shared.js';
 
 interface Message {
@@ -24,7 +24,7 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
       const seen = new Set<string>();
       for (const file of files) {
         let id: string | undefined, start: Date | undefined, kind = 'main';
-        const project: Pick<import('../types.js').Session, 'project' | 'projectKey'> = {};
+        const project: Pick<Session, 'project' | 'projectKey'> = {};
         const messages = new Map<string, Message>();
         const upsert = (row: any) => {
           if (!row || typeof row.id !== 'string' || !['user', 'gemini'].includes(row.type)) return;

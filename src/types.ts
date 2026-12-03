@@ -8,6 +8,7 @@ export interface Session {
   activeMs: number;
   inputTokens: number;
   outputTokens: number;
+  /** Observed model names and non-cache usage; zero preserves a name without known usage. */
   models: Record<string, number>;
   project?: string;
   /** Private directory digest for counting; never copied into public stats. */

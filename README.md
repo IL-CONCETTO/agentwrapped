@@ -20,7 +20,7 @@ npm run build
 node dist/cli.js --import test/fixtures/demo.json --square --no-publish
 
 # Or install the supplied tarball in an empty directory:
-npm exec --yes --package="./agentwrapped-cli-0.4.0.tgz" -- agentwrapped-cli --no-publish --show-projects --json
+npm exec --yes --package="./agentwrapped-cli-0.4.1.tgz" -- agentwrapped-cli --no-publish --show-projects --json
 ```
 
 Every run writes `agentwrapped-2026.png` (1600×900 wide), `agentwrapped-2026-square.png` (1080×1080), `agentwrapped-2026-story.png` (1080×1920), and `agentwrapped-2026.json` into the current directory. `--square` remains accepted for compatibility but is no longer necessary. I only open the wide image if you pass `--open`. The story card includes the install command under the IL Co mark. The npm name `agentwrapped` is taken, so the working install command and card CTA are `npx agentwrapped-cli`.
@@ -114,8 +114,9 @@ Published pages use the wide card first for Open Graph and Twitter, with square 
 - One wildcard wins by its margin over the qualifying threshold: an uninterrupted run over four hours, four projects in a day, at least 20 hours with a loyal model, or at least 35% of session starts on one weekday with ten sessions. Model-hours count only measured sessions with exactly one observed family, never token-share multiplication. “Straight” requires an unbroken chain under the same 15-minute-gap rule; all hours remain estimates.
 - Two or three deterministic headline variants per persona use a stable hash of non-private stats. They never invent commits or comparison rankings.
 - `--show-projects` opts into top-five project basenames by session count. The card shows only the first anthem; the page has the numbered tracklist. Without the flag neither JSON nor publishing includes names.
+- Project-count badges use private normalized directory digests, so different checkouts with the same basename remain distinct. Those digests and paths never enter stats JSON or publishing, including with `--show-projects`.
 - Eras group consecutive session-start months with the same dominant genre, falling back to the leading token model. Gaps split runs. At least two distinct themes are needed; at most the three busiest runs appear, in calendar order. Monthly genre shares use classified sessions only; the ten-classified-session floor still applies across the year.
-- “Models tried” counts distinct known model families observed in the selected year; it is not a claim about lifetime first use. It hides below two. Unknown model names do not inflate the number.
+- “Models tried” counts distinct known model families observed in the selected year, even when token usage is unavailable; it is not a claim about lifetime first use. It hides below two. Unknown model names do not inflate the number. Token shares still use recorded usage only, and missing usage stays labeled partial.
 - “Partial logs” means some session records lack usable timing or token usage, not that multiple agents were combined. Per-agent coverage counts in JSON and the partial terminal summary identify the missing records.
 
 ## Run the Worker locally
