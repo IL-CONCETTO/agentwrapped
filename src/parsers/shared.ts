@@ -1,0 +1,61 @@
+import { createReadStream } from 'node:fs';
+import { access, opendir } from 'node:fs/promises';
+import { createInterface } from 'node:readline';
+import path from 'node:path';
+import type { Diagnostics, Session } from '../types.js';
+
+export const diagnostics = (): Diagnostics => ({ skippedLines: 0, unreadableFiles: 0 });
+export async function exists(p: string): Promise<boolean> {
+  try { await access(p); return true; } catch { return false; }
+}
+const SKIP = new Set(['.git', 'node_modules', '.cache', '.venv', 'venv', 'dist', 'vendor']);
+export async function* walk(root: string, match: (name: string) => boolean, depth = Infinity): AsyncGenerator<string> {
+  try {
+    const dir = await opendir(root);
+    for await (const entry of dir) {
+      const file = path.join(root, entry.name);
+      if (entry.isFile() && match(entry.name)) yield file;
+      else if (entry.isDirectory() && depth > 0 && !SKIP.has(entry.name)) yield* walk(file, match, depth - 1);
+    }
+  } catch { /* Missing and inaccessible roots are normal. Never follow symlinks. */ }
+}
+export async function* lines(file: string, diag: Diagnostics): AsyncGenerator<string> {
+  try {
+    const stream = createReadStream(file, { encoding: 'utf8' });
+    const reader = createInterface({ input: stream, crlfDelay: Infinity });
+    // Forward stream errors into the async iterator rather than an unhandled event.
+    stream.on('error', () => { diag.unreadableFiles++; reader.close(); });
+    try { for await (const line of reader) yield line; }
+    finally { reader.close(); stream.destroy(); }
+  } catch { diag.unreadableFiles++; }
+}
+export async function* jsonLines(file: string, diag: Diagnostics): AsyncGenerator<any> {
+  for await (const line of lines(file, diag)) {
+    if (!line.trim()) continue;
+    try {
+      const data: unknown = JSON.parse(line);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error();
+      yield data;
+    } catch { diag.skippedLines++; }
+  }
+}
+export const num = (n: unknown): number => typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : 0;
+export function date(value: unknown): Date | undefined {
+  if (typeof value !== 'string') return;
+  const d = new Date(value);
+  return Number.isFinite(d.getTime()) ? d : undefined;
+}
+export function textContent(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return value.filter(v => v?.type === 'text' || v?.type === 'input_text').map(v => typeof v.text === 'string' ? v.text : '').join(' ');
+  return '';
+}
+export function newSession(agent: string, id: string, start: Date): Session {
+  return { agent, id, start, end: start, activeMs: 0, inputTokens: 0, outputTokens: 0, models: {}, promptCount: 0, events: [], tokensKnown: false, timeKnown: false };
+}
+export function addEvent(s: Session, d: Date): void {
+  if (d < s.start) s.start = d;
+  if (d > s.end) s.end = d;
+  s.events!.push({ timestamp: d });
+  s.timeKnown = s.events!.length > 1;
+}

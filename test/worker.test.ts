@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import worker, { type KV } from '../worker/index.js';
+import { computeStats } from '../src/stats.js';
+import { importSessions } from '../src/parsers/manual.js';
+import { renderCard } from '../src/card.js';
+
+test('Worker publish → OG page → PNG → token deletion; TTL, schema, rate limit', async () => {
+  const entries = new Map<string, string>(), ttls = new Map<string, number>();
+  const kv: KV = {
+    async get(k) { return entries.get(k) ?? null; },
+    async put(k, v, opts) { entries.set(k, v); ttls.set(k, opts!.expirationTtl); },
+    async delete(k) { entries.delete(k); },
+  };
+  const env = { WRAPPED: kv };
+  const call = (route: string, init?: RequestInit) => worker.fetch(new Request(`https://wrapped.test${route}`, init), env);
+  const stats = computeStats(await importSessions('test/fixtures/demo.json'), 2026);
+  const png = await renderCard(stats);
+  const body = JSON.stringify({ stats, cardPng: png.toString('base64') });
+  const post = () => call('/api/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+  const response = await post(); assert.equal(response.status, 201);
+  const { url, deleteToken } = await response.json() as { url: string; deleteToken: string };
+  const route = new URL(url).pathname;
+  assert.match(route, /^\/u\/[a-z2-7]{10}$/);
+  const page = await (await call(route)).text();
+  assert.match(page, /property="og:image" content="https:\/\/wrapped.test\/u\/[a-z2-7]{10}\/card.png"/);
+  assert.match(page, /twitter:card" content="summary_large_image/);
+  assert.match(page, /made by IL Co/); assert.match(page, /handoff layer for AI agents/); assert.doesNotMatch(page, /private-orbit|fictional/);
+  const card = await call(`${route}/card.png`);
+  assert.equal(card.headers.get('content-type'), 'image/png'); assert.deepEqual(Buffer.from(await card.arrayBuffer()), png);
+  assert.ok([...ttls.values()].includes(365 * 86400));
+  assert.ok(![...entries.values()].some(value => value.includes(deleteToken)));
+  const denied = await call(`/api${route}`, { method: 'DELETE', headers: { authorization: 'Bearer wrong' } }); assert.equal(denied.status, 403);
+  const deleted = await call(`/api${route}`, { method: 'DELETE', headers: { authorization: `Bearer ${deleteToken}` } }); assert.equal(deleted.status, 200);
+  assert.equal((await call(route)).status, 404); assert.equal((await call(`${route}/card.png`)).status, 404);
+  const invalid = await call('/api/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ stats, cardPng: png.toString('base64'), raw: 'no' }) }); assert.equal(invalid.status, 400);
+  const oversize = await call('/api/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ' '.repeat(614401) }); assert.equal(oversize.status, 413);
+  for (let i = 0; i < 4; i++) assert.equal((await post()).status, 201);
+  assert.equal((await post()).status, 429);
+  assert.match(await (await call('/')).text(), /npx agentwrapped-cli/);
+});

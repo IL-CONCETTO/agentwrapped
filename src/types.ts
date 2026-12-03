@@ -1,0 +1,61 @@
+export interface Event { timestamp: Date }
+
+export interface Session {
+  agent: string;
+  id: string;
+  start: Date;
+  end: Date;
+  activeMs: number;
+  inputTokens: number;
+  outputTokens: number;
+  models: Record<string, number>;
+  project?: string;
+  promptCount: number;
+  /** A category key only. Parsers discard the raw first prompt immediately. */
+  topicHint?: string;
+  events?: Event[];
+  cacheReadTokens?: number;
+  tokensKnown?: boolean;
+  timeKnown?: boolean;
+  selfReported?: boolean;
+  reportedSessions?: number;
+  reportedActiveDays?: number;
+  reportedTokens?: number;
+  promptsKnown?: boolean;
+}
+
+export interface Diagnostics { skippedLines: number; unreadableFiles: number }
+export interface Parser {
+  name: string;
+  detect(): Promise<boolean>;
+  parse(opts: { year: number }): AsyncIterable<Session>;
+  diagnostics?: Diagnostics;
+}
+
+export interface Split { name: string; count: number; percent: number }
+export interface Stats {
+  year: number;
+  totalSessions: number;
+  totalPrompts?: number;
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
+  cacheReadTokens?: number;
+  estimatedHours?: number;
+  activeDays?: number;
+  longestStreak?: number;
+  busiestDay?: string;
+  topMonth?: string;
+  topProjects?: { name: string; sessions: number }[];
+  modelSplit: Split[];
+  agentSplit: Split[];
+  dayOfWeek?: number[];
+  hourOfDay?: number[];
+  persona?: string;
+  category?: string;
+  categories: Record<string, number>;
+  funLines: string[];
+  selfReported: boolean;
+  partialTokens: boolean;
+  partialHours: boolean;
+}
