@@ -44,6 +44,8 @@ export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? p
             s.promptCount++;
             if (!s.topicHint) s.topicHint = categorize(textContent(row.message?.content));
           }
+          const model = row.type === 'assistant' ? row.message?.model : undefined;
+          if (typeof model === 'string') s.models[model] ??= 0;
           const usage = row.message?.usage;
           if (usage && typeof usage === 'object') {
             s.tokensKnown = true;

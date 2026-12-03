@@ -31,6 +31,7 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
           if (!ts) continue;
           if (!s) s = newSession('Codex CLI', file, ts);
           if (row.type === 'turn_context' && typeof p.model === 'string') model = p.model;
+          if (ts.getFullYear() === year && model !== 'unknown') lastModels[model] ??= 0;
           if (ts.getFullYear() === year && ['event_msg', 'response_item'].includes(row.type)) addEvent(s, ts);
           if (row.type === 'event_msg' && p.type === 'user_message' && ts.getFullYear() === year) {
             const text = textContent(p.message);

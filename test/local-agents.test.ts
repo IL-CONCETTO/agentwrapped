@@ -112,3 +112,25 @@ test('OpenCode honors data/db overrides, detects corrupt files without exposing 
     assert.deepEqual(await all(parser), []); assert.equal(parser.diagnostics!.unreadableFiles, 1);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('named Gemini/OpenCode responses count model discoveries even when token usage is absent', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'wrapped-model-observations-'));
+  try {
+    const t = Date.UTC(2026, 5, 1, 12);
+    await put(root, 'tmp/project/chats/session-model.json', { sessionId: 'gemini-model', startTime: new Date(t).toISOString(), messages: [
+      { id: 'u', type: 'user', timestamp: new Date(t).toISOString(), content: 'build a feature' },
+      { id: 'a', type: 'gemini', timestamp: new Date(t + 60000).toISOString(), model: 'gemini-2.5-pro', content: 'done' },
+    ] });
+    const db = new Database(path.join(root, 'opencode.db'));
+    db.exec('CREATE TABLE session_v2(id TEXT,parent_id TEXT,directory TEXT,time_created INTEGER); CREATE TABLE session_message(id TEXT,session_id TEXT,type TEXT,time_created INTEGER,data TEXT)');
+    db.prepare('INSERT INTO session_v2 VALUES(?,?,?,?)').run('ses_model', null, '/fixture', t);
+    db.prepare('INSERT INTO session_message VALUES(?,?,?,?,?)').run('a', 'ses_model', 'assistant', t, JSON.stringify({ model: { id: 'gpt-5' } }));
+    db.close();
+    const stats = computeStats([...await all(geminiParser(root)), ...await all(opencodeParser(root, ''))], 2026);
+    assert.equal(stats.modelsTried, 2);
+    assert.equal(stats.totalTokens, undefined);
+    assert.equal(stats.partialTokens, true);
+    assert.deepEqual(stats.modelSplit, []);
+    assert.ok(stats.coverage!.every(c => c.tokenRecords === 0));
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

@@ -59,7 +59,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
     if (s.selfReported) { manualDays = Math.max(manualDays, s.reportedActiveDays ?? 0); continue; }
     const dates = events?.length ? events : [s.start];
     const sessionModels: Record<string, number> = {};
-    for (const [model, n] of Object.entries(s.models)) if (n > 0 && Number.isFinite(n)) { const family = modelFamily(model); sessionModels[family] = (sessionModels[family] ?? 0) + n; }
+    // A zero entry records an observed model, not invented usage. Splits above remain token-only.
+    for (const [model, n] of Object.entries(s.models)) if (n >= 0 && Number.isFinite(n)) { const family = modelFamily(model); sessionModels[family] = (sessionModels[family] ?? 0) + n; }
     let run = 0, continuousMs = 0;
     if (events) for (let i = 1; i < events.length; i++) {
       const gap = +events[i]! - +events[i - 1]!;

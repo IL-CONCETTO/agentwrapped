@@ -81,10 +81,12 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
           if (!row.timestamp || row.timestamp.getFullYear() !== year) continue;
           addEvent(s, row.timestamp);
           if (row.type === 'user') { s.promptCount++; s.topicHint ??= row.topic; }
-          else if (row.known) {
-            s.tokensKnown = true; s.inputTokens += row.input; s.outputTokens += row.output;
-            s.cacheReadTokens = (s.cacheReadTokens ?? 0) + row.cache;
-            if (row.model) s.models[row.model] = (s.models[row.model] ?? 0) + row.input + row.output;
+          else {
+            if (row.model) s.models[row.model] = (s.models[row.model] ?? 0) + (row.known ? row.input + row.output : 0);
+            if (row.known) {
+              s.tokensKnown = true; s.inputTokens += row.input; s.outputTokens += row.output;
+              s.cacheReadTokens = (s.cacheReadTokens ?? 0) + row.cache;
+            }
           }
         }
         if (s.events!.length) { finishSession(s); yield s; }

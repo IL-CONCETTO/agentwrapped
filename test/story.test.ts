@@ -78,6 +78,12 @@ test('projects remain opt-in, top five sort by sessions, and unknown families ne
   assert.equal(story([fact({ models: { Claude: 10, GPT: 10 } })]).modelsTried, 2);
   assert.doesNotMatch(JSON.stringify(story([fact({ project: 'secret-project' })])), /secret-project/);
 });
+test('model discovery uses named observations, while zero-token alternatives never invent model hours', () => {
+  const stats = computeStats([{ ...session('fixture'), activeMs: 25 * HOUR, inputTokens: 100, outputTokens: 0, models: { 'claude-sonnet': 100, 'gpt-5': 0 } }], 2026);
+  assert.equal(stats.modelsTried, 2);
+  assert.equal(stats.totalTokens, 100);
+  assert.equal(stats.wildCard, undefined);
+});
 test('whole-number hero formatting does not change precise JSON; published sections follow the Wrapped flow', async () => {
   const stats = { ...base(), estimatedHours: 445.6, badges: ['Loyalist'], wildCard: '4 projects juggled in a single day.', eras: yearEras(Array.from({ length: 10 }, (_, i) => fact({ month: i % 2, category: i % 2 ? 'tests' : 'bug fix' }))), topProjects: [{ name: 'opted-in-project', sessions: 12 }], modelsTried: 2, category: 'bug fix' };
   assert.equal(heroNumber(stats.estimatedHours), '446');

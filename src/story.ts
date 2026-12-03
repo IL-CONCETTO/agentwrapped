@@ -72,13 +72,13 @@ export function enrichStory(stats: Stats, facts: StorySession[]): void {
       const projects = dayProjects.get(day) ?? new Set<string>();
       projects.add(fact.project); dayProjects.set(day, projects);
     }
-    const models = Object.keys(fact.models).filter(name => name !== 'Other' && fact.models[name]! > 0);
+    const models = Object.keys(fact.models).filter(name => name !== 'Other');
     models.forEach(name => allModels.add(name));
     for (const [name, tokens] of Object.entries(fact.models)) add(modelTotals, name, tokens);
     if (fact.duration !== undefined) {
       durations.push(fact.duration); longestSession = Math.max(longestSession, fact.duration);
       // No token-weighted invented hours: only a session with one observed family qualifies.
-      if (models.length === 1 && !fact.models.Other) add(modelHours, models[0]!, fact.duration / HOUR);
+      if (models.length === 1 && !Object.hasOwn(fact.models, 'Other')) add(modelHours, models[0]!, fact.duration / HOUR);
     }
     continuous = Math.max(continuous, fact.continuousMs ?? 0);
   }

@@ -33,11 +33,12 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
     if (ts.getFullYear() === year) {
       if (role !== 'user' || text !== undefined) addEvent(s, ts);
       if (role === 'user' && text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); }
+      const model = role === 'assistant' ? row.modelID ?? row.model?.id : undefined;
+      if (typeof model === 'string') s.models[model] ??= 0;
       if (role === 'assistant' && row.tokens && (typeof row.tokens.input === 'number' || typeof row.tokens.output === 'number')) {
         const t = row.tokens;
         const input = num(t.input) + num(t.cache?.write), output = num(t.output) + num(t.reasoning);
         s.inputTokens += input; s.outputTokens += output; s.cacheReadTokens = (s.cacheReadTokens ?? 0) + num(t.cache?.read); s.tokensKnown = true;
-        const model = row.modelID ?? row.model?.id;
         if (typeof model === 'string') s.models[model] = (s.models[model] ?? 0) + input + output;
       }
     }

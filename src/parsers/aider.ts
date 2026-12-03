@@ -42,7 +42,7 @@ export function aiderParser(roots = aiderRoots(), cwd = process.cwd()): Parser {
           } else if (s) {
             if (line.startsWith('#### ')) { s.promptCount++; s.topicHint ??= categorize(line.slice(5)); }
             const m = /^> Model: (.+)/.exec(line);
-            if (m) model = m[1]!.trim();
+            if (m) { model = m[1]!.trim(); s.models[model] ??= 0; }
             const tokens = /^> Tokens: ([\d.,]+k?) sent, ([\d.,]+k?) received\./i.exec(line);
             if (tokens) {
               const input = parseTokenNumber(tokens[1]!), output = parseTokenNumber(tokens[2]!);
