@@ -37,6 +37,25 @@ test('square streak ink is fully outside the ring and story month has its own fo
   }
 });
 
+test('one or two story pills stay level and centered over the lower ring arc', async () => {
+  const base = computeStats(await importSessions('test/fixtures/demo.json'), 2026, true);
+  const baseline = await sharp(await renderCard({ ...base, badges: [] }, 'story')).removeAlpha().raw().toBuffer();
+  for (const badges of [['Night owl'], ['Context Switcher', 'Marathoner']]) {
+    const pixels = await sharp(await renderCard({ ...base, badges }, 'story')).removeAlpha().raw().toBuffer();
+    const ink: [number, number][] = [];
+    for (let y = 1200; y < 1390; y++) for (let x = 0; x < 1080; x++) {
+      const i = (y * 1080 + x) * 3;
+      if ([0, 1, 2].every(c => pixels[i + c]! > baseline[i + c]! + 72)) ink.push([x, y]);
+    }
+    assert.ok(ink.length > 100);
+    const left = Math.min(...ink.map(([x]) => x)), right = Math.max(...ink.map(([x]) => x));
+    assert.ok(Math.abs((left + right) / 2 - 540) <= 2, `${badges}: pills are not centered on the ring`);
+    assert.ok(ink.every(([, y]) => y >= 1300 && y < 1375), 'pills must straddle the lower arc, clear of the punchline');
+    const top = (fraction: number) => Math.min(...ink.filter(([x]) => Math.abs(x - (left + (right - left) * fraction)) < 2).map(([, y]) => y));
+    assert.ok(Math.abs(top(.25) - top(.75)) <= 1, 'pill outlines must be level, not tilted');
+  }
+});
+
 test('all three full-resolution formats fit four/five-digit hours, long projects and the publish budget', async () => {
   const base = computeStats(await importSessions('test/fixtures/demo.json'), 2026, true);
   for (const estimatedHours of [1234.6, 12345.6]) {
