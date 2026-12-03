@@ -92,7 +92,7 @@ export function computeStats(input: Session[], year: number, showProjects = fals
     const month = months.map((v, i) => ({ ...v, i })).sort((a, b) => b.ms - a.ms || b.sessions - a.sessions || a.i - b.i)[0]!;
     stats.topMonth = new Date(year, month.i, 1).toLocaleString('en-US', { month: 'long' });
   }
-  if (showProjects && Object.keys(projects).length) stats.topProjects = Object.entries(projects).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([name, sessions]) => ({ name, sessions }));
+  if (showProjects && Object.keys(projects).length) stats.topProjects = Object.entries(projects).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([name, sessions]) => ({ name: name.replace(/[\x00-\x1f<>\\/]/g, '').slice(0, 60) || 'Unnamed project', sessions }));
   stats.category = Object.entries(categories).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
   if (stats.estimatedHours !== undefined && stats.agentSplit[0]) stats.funLines.push(`You spent ${stats.estimatedHours} estimated hours with your coding agents this year`);
   if (stats.longestStreak !== undefined) stats.funLines.push(`Your longest streak: ${stats.longestStreak} days`);
