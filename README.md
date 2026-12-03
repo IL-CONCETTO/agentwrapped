@@ -100,6 +100,8 @@ Published pages have absolute Open Graph images and Twitter large-image tags. Th
 
 ## Run the Worker locally
 
+Workers KV is eventually consistent: a deletion can take about a minute or longer to reach every location. A successful DELETE is not an immediate global revocation guarantee; link-preview providers can retain cached images independently.
+
 The CLI supports Node 20+. Worker development and deployment use the bundled current Wrangler and require **Node 22.12 or newer**; switch Node versions before running these commands.
 
 ```sh
