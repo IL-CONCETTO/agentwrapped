@@ -20,7 +20,7 @@ npm run build
 node dist/cli.js --import test/fixtures/demo.json --square --no-publish
 
 # Or install the supplied tarball in an empty directory:
-npm exec --yes --package="./agentwrapped-cli-0.4.2.tgz" -- agentwrapped-cli --no-publish --show-projects --json
+npm exec --yes --package="./agentwrapped-cli-0.4.3.tgz" -- agentwrapped-cli --no-publish --show-projects --json
 ```
 
 Every run writes `agentwrapped-2026.png` (1600×900 wide), `agentwrapped-2026-square.png` (1080×1080), `agentwrapped-2026-story.png` (1080×1920), and `agentwrapped-2026.json` into the current directory. `--square` remains accepted for compatibility but is no longer necessary. I only open the wide image if you pass `--open`. The story card includes the install command under the IL Co mark. The npm name `agentwrapped` is taken, so the working install command and card CTA are `npx agentwrapped-cli`.
@@ -41,6 +41,8 @@ Run `agentwrapped-cli --help` for every flag. `--year 2025` changes the calendar
 
 Devin has no documented local conversation log reader here; use `--manual` or a deliberate `--import` export rather than guessing totals. Cursor remains manual.
 
+Gemini CLI and Antigravity have separate local stores. The Gemini CLI reader does not read Antigravity conversations; use `--manual` or a deliberate `--import` export for Antigravity. Its presence under `.gemini` is not evidence of Gemini CLI sessions or Gemini model usage.
+
 JSONL and Markdown logs are read line by line; legacy JSON is loaded one file at a time and SQLite messages are iterated. Bad JSON lines and unreadable files are skipped and counted, without printing their contents or paths. The generic import is a bounded array of at most 100,000 objects, not a streaming format. OpenCode SQLite uses the native `better-sqlite3` dependency; npm may download a platform binary or require native build tools during installation. A failed SQLite binding does not block the other local readers; it is counted as an unreadable source.
 
 An import can look like this; dates use your local timezone unless an offset is included:
@@ -59,7 +61,7 @@ Optional `events` is an array of timestamp strings or `{ "timestamp": "..." }` o
 - The ring shows the top three model families at their actual percentages; any omitted remainder stays neutral. It is not renormalized into a decorative full circle. For example, 58.6% uses 58.6% of the circumference.
 - I classify the first prompt into fixed keyword buckets in memory. Only the category survives. No raw prompt text is written to JSON, the card, or publish.
 - Manual totals are self-reported. I do not invent dates, a streak, month, model, or persona for them. Mixed/partial log coverage is labeled; manual active days are not added to parsed days because they might overlap.
-- Log formats change. Fixture tests do not prove every agent version works. The build machine has no real agent logs; Gemini/OpenCode compatibility on your installed versions still needs a real-data run.
+- Log formats change. Fixture tests do not prove every agent version works. Real Windows runs have verified Claude Code, Codex CLI, and OpenCode; Gemini CLI remains fixture-tested only.
 
 ## What I never do
 
@@ -161,7 +163,7 @@ npm pack --dry-run
 
 The unit suite covers parsers, stats, schema, source-network restrictions, non-TTY consent, the rasterized 58.6% ring, inline-font integrity, animation counter bounds, and Worker publish/delete. The consent script exercises a real pseudo-terminal against a local capture server. `files` permits only `dist` and `assets`; npm also includes its standard package metadata, README, and license. Test fixtures, Worker source, and screenshots do not ship in the tarball.
 
-Live unfurls on Slack/iMessage and a deployed Worker remain unverified. The CLI has also run against real Claude Code and Codex logs on Windows. Do not confuse the fake screenshot above with real usage.
+Live unfurls on Slack/iMessage and a deployed Worker remain unverified. The CLI has also run against real Claude Code, Codex CLI, and OpenCode logs on Windows. Do not confuse the fake screenshot above with real usage.
 
 ## License
 
