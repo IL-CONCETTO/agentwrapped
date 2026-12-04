@@ -3,7 +3,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
 import { APP_NAME, BRAND_NAME, BRAND_URL } from './brand.js';
-import { headlineLines, heroNumber, recordArtwork, RECORD_PALETTE } from './design.js';
+import { headlineLines, heroNumber, plural, recordArtwork, RECORD_PALETTE } from './design.js';
 import { GENRE_NAMES } from './categories.js';
 import type { Stats } from './types.js';
 
@@ -27,7 +27,7 @@ function stat(value: string, name: string, x: number, y: number, width: number, 
 function anthem(stats: Stats, x: number, y: number, width: number, size = 28, color: string = INK): any {
   const project = stats.topProjects?.[0];
   return project ? at(x, y, { width, flexDirection: 'column', color },
-    el({ fontSize: size >= 34 ? 19 : 15, letterSpacing: 1.5 }, `YOUR ANTHEM / ${project.sessions} SESSIONS`),
+    el({ fontSize: size >= 34 ? 19 : 15, letterSpacing: 1.5 }, `YOUR ANTHEM / ${project.sessions} ${plural(project.sessions, 'SESSION')}`),
     el({ fontFamily: 'Instrument Serif', fontSize: size, marginTop: 6, width: '100%', ...singleLine }, project.name)) : undefined;
 }
 function badges(stats: Stats, x: number, y: number, vertical = false): any {
@@ -58,7 +58,7 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
   const heroSize = Math.min(story ? 390 : square ? 290 : 320, (story ? 930 : square ? 920 : 870) / (hero.length * .58));
   const artist = stats.modelSplit[0];
   const genre = stats.category ? GENRE_NAMES[stats.category] : undefined;
-  const unit = hasTime ? `ESTIMATED HOURS${stats.partialHours ? ' / PARTIAL LOGS' : ''}` : 'SESSIONS';
+  const unit = hasTime ? `ESTIMATED ${plural(Math.round(stats.estimatedHours ?? 0), 'HOUR')}${stats.partialHours ? ' / PARTIAL LOGS' : ''}` : plural(stats.totalSessions, 'SESSION');
   const rootStyle = { width: w, height: h, color: INK, backgroundColor: PAPER, fontFamily: 'Inter', position: 'relative', overflow: 'hidden' };
   const header = [label('agentwrapped', story ? 80 : 60, story ? 64 : 42, { fontSize: story ? 24 : 20, fontWeight: 700, letterSpacing: -1 }), label(`${stats.year} / ON RECORD`, story ? 775 : square ? 790 : 1290, story ? 70 : 47, { fontSize: 14 })];
   const heading = (x: number, y: number) => at(x, y, { width: titleWidth, flexDirection: 'column', fontFamily: 'Instrument Serif', fontSize: titleSize, letterSpacing: -2, lineHeight: .97 }, title.map(line => el({}, line)));
@@ -72,10 +72,10 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     heading(80, 174), number(66, 427), label(unit, 88, 855, { fontSize: 18, letterSpacing: 2 }),
     genre ? at(84, 920, { fontFamily: 'Instrument Serif', fontSize: 40, width: 900, ...singleLine }, genre) : undefined,
     badges(stats, 84, 1035, true), disc(710, 987, 280),
-    hasTime ? stat(compact(stats.totalSessions), 'Sessions', 80, 1350, 450, 56, 20) : undefined,
+    hasTime ? stat(compact(stats.totalSessions), plural(stats.totalSessions, 'Session'), 80, 1350, 450, 56, 20) : undefined,
     stats.totalTokens !== undefined ? stat(compact(stats.totalTokens), stats.partialTokens ? 'Tokens / partial logs' : 'Tokens¹', 630, 1350, 370, 56, 20) : undefined,
     artist ? stat(artist.name, `Top model / ${artist.percent}%`, 80, 1480, 520, 43, 20) : undefined,
-    stats.longestStreak !== undefined ? stat(`${stats.longestStreak} days`, 'Longest streak', 630, 1480, 370, 43, 20) : undefined,
+    stats.longestStreak !== undefined ? stat(`${stats.longestStreak} ${plural(stats.longestStreak, 'day')}`, 'Longest streak', 630, 1480, 370, 43, 20) : undefined,
     anthem(stats, 80, 1615, 520, 34),
     stats.topMonth ? stat(stats.topMonth, 'Most played month', 630, 1610, 370, 32, 19) : undefined,
     stats.wildCard ? at(80, 1715, { fontFamily: 'Instrument Serif', fontSize: 30, lineHeight: 1.15, width: 920, maxHeight: 75, overflow: 'hidden' }, stats.wildCard) : undefined,
@@ -88,7 +88,7 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     genre ? at(70, 692, { width: 530, fontFamily: 'Instrument Serif', fontSize: 25, ...singleLine }, genre) : undefined,
     stats.topMonth ? label(`MONTH / ${stats.topMonth}`, 665, 697, { fontSize: 14 }) : undefined,
     artist ? stat(artist.name, `Top model / ${artist.percent}%`, 60, 771, 320, 40) : undefined,
-    hasTime ? stat(compact(stats.totalSessions), 'Sessions', 430, 771, 170, 40) : undefined,
+    hasTime ? stat(compact(stats.totalSessions), plural(stats.totalSessions, 'Session'), 430, 771, 170, 40) : undefined,
     stats.totalTokens !== undefined ? stat(compact(stats.totalTokens), stats.partialTokens ? 'Tokens / partial' : 'Tokens¹', 635, 771, 180, 40) : undefined,
     stats.longestStreak !== undefined ? stat(`${stats.longestStreak}d`, 'Streak', 850, 771, 170, 40) : undefined,
     badges(stats, 60, 891), anthem(stats, 60, 963, 715, 27), brand(826, 987),
@@ -102,9 +102,9 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
       el({ fontSize: 14, marginTop: 18 }, `${artist.percent}% of observed model tokens`)) : label('YOUR YEAR. YOUR OWN RHYTHM.', 1032, 203, { color: PAPER, fontSize: 14 }),
     disc(1173, 345, 230), anthem(stats, 1032, 610, 480, 32, PAPER),
     genre ? at(1032, 695, { width: 480, color: PAPER, fontSize: 17, ...singleLine }, genre) : undefined,
-    hasTime ? stat(compact(stats.totalSessions), 'Sessions', 60, 768, 230) : undefined,
+    hasTime ? stat(compact(stats.totalSessions), plural(stats.totalSessions, 'Session'), 60, 768, 230) : undefined,
     stats.totalTokens !== undefined ? stat(compact(stats.totalTokens), stats.partialTokens ? 'Tokens / partial logs' : 'Tokens¹', 340, 768, 250) : undefined,
-    stats.longestStreak !== undefined ? stat(`${stats.longestStreak} days`, 'Longest streak', 660, 768, 250) : undefined,
+    stats.longestStreak !== undefined ? stat(`${stats.longestStreak} ${plural(stats.longestStreak, 'day')}`, 'Longest streak', 660, 768, 250) : undefined,
     stats.topMonth ? stat(stats.topMonth, 'Most played month', 1010, 775, 300, 36) : undefined,
     brand(1370, 802),
   );

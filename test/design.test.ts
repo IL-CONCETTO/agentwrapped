@@ -66,3 +66,11 @@ test('pages keep final stats server-rendered, animations optional, inline assets
   assert.ok(Buffer.byteLength(await landingPage().text()) < 60000);
   assert.doesNotMatch(html, /<script[^>]+src=|https:\/\/fonts\./);
 });
+test('a one-session report uses singular counts in the hero, streak and tracklist', async () => {
+  const stats = { ...computeStats([], 2026), totalSessions: 1, longestStreak: 1, topProjects: [{ name: 'one-project', sessions: 1 }] };
+  const html = await publishedPage(stats, 'abcdefghij', 'https://wrapped.test').text();
+  assert.match(html, /1 <em>day<\/em>/);
+  assert.match(html, />1 session<\/span>/);
+  assert.match(html, /class="label">SESSION<\/div>/);
+  assert.doesNotMatch(html, /1 sessions|1 <em>days/);
+});

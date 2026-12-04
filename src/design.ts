@@ -21,6 +21,7 @@ export function headlineLines(persona?: string, stats?: Stats): [string, string]
   return variants[stats ? hash % variants.length : 0]!;
 }
 export const heroNumber = (n: number): string => Math.round(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+export const plural = (n: number, word: string): string => n === 1 ? word : `${word}${word === word.toUpperCase() ? 'S' : 's'}`;
 /** Decorative record grooves, not a chart. Shared by the web and PNG artwork. */
 export function recordArtwork(size: number): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 400 400"><circle cx="200" cy="200" r="198" fill="${RECORD_PALETTE.ink}"/>${Array.from({ length: 18 }, (_, i) => `<circle cx="200" cy="200" r="${80 + i * 6.3}" fill="none" stroke="${RECORD_PALETTE.paper}" stroke-opacity="${i % 3 === 0 ? '.3' : '.1'}" stroke-width="1"/>`).join('')}<path d="M75 48A190 190 0 0 1 330 65L244 153A67 67 0 0 0 157 149Z" fill="${RECORD_PALETTE.paper}" opacity=".07"/><circle cx="200" cy="200" r="65" fill="${RECORD_PALETTE.orange}"/><path d="M200 158v84m-42-42h84m-72-30 60 60m-60 0 60-60" stroke="${RECORD_PALETTE.ink}" stroke-width="12"/><circle cx="200" cy="200" r="9" fill="${RECORD_PALETTE.paper}"/></svg>`;
