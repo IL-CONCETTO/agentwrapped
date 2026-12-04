@@ -44,6 +44,15 @@ test('build palette keeps small sleeve labels and large hero numbers legible', (
   assert.ok(contrast(BUILD_PALETTE.ink, BUILD_PALETTE.orange) >= 4.5, 'Small sleeve labels');
   assert.ok(contrast(BUILD_PALETTE.ink, BUILD_PALETTE.paper) >= 4.5, 'Body copy');
 });
+test('model-family marks rasterize in the light ink used on dark cards', () => {
+  for (const family of ['Claude', 'GPT', 'Gemini']) {
+    const svg = modelLogo(family)!.replaceAll('currentColor', BUILD_PALETTE.paper);
+    const pixels = new Resvg(svg, { fitTo: { mode: 'width', value: 64 } }).render().pixels;
+    const opaque = pixels.findIndex((value, index) => index % 4 === 3 && value === 255);
+    assert.ok(opaque >= 3, `${family} has a solid visible mark`);
+    assert.deepEqual([...pixels.slice(opaque - 3, opaque)], [238, 234, 221], `${family} must not default to black on dark cards`);
+  }
+});
 test('rasterized model ring actually dedicates 58.6% of its circumference to Claude', () => {
   const rendered = new Resvg(modelRing([{ name: 'Claude', percent: 58.6, count: 586 }, { name: 'GPT', percent: 30, count: 300 }, { name: 'Gemini', percent: 11.4, count: 114 }], 400)).render();
   const pixels = rendered.pixels; let violet = 0, colored = 0;
