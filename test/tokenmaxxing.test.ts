@@ -52,7 +52,8 @@ test('Aider architect/editor histories keep totals without guessing model alloca
     const stats = computeStats(sessions, 2026);
     assert.equal(stats.totalTokens, 3200);
     assert.equal(stats.modelUsage, undefined);
-    assert.equal(stats.modelsTried, 1, 'The prompted architect is observed without invented token allocation');
+    assert.equal(computeStats([...sessions, session({ 'gpt-5-codex': 100 })], 2026).modelsTried, 2,
+      'The prompted architect adds a family without invented token allocation');
     assert.deepEqual(stats.modelSplit, [{ name: 'Other', count: 3200, percent: 100 }]);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
@@ -73,7 +74,7 @@ test('switching Aider to Architect mode preserves already measured code-mode usa
     const stats = computeStats(sessions, 2026);
     assert.equal(stats.totalTokens, 1100);
     assert.deepEqual(stats.modelUsage, [{ name: 'gpt-5-codex', tokens: 1100 }]);
-    assert.equal(stats.modelsTried, 1, 'An unused architect announcement is not a discovery');
+    assert.equal(stats.modelsTried, undefined, 'Single-family discovery stays hidden; an unused architect adds no family');
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
