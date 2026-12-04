@@ -20,7 +20,7 @@ npm run build
 node dist/cli.js --import test/fixtures/demo.json --square --no-publish
 
 # Or install the supplied tarball in an empty directory:
-npm exec --yes --package="./agentwrapped-cli-0.4.4.tgz" -- agentwrapped-cli --no-publish --show-projects --json
+npm exec --yes --package="./agentwrapped-cli-0.6.0.tgz" -- agentwrapped-cli --no-publish --show-projects --json
 ```
 
 Every run writes `agentwrapped-2026.png` (1600×900 wide), `agentwrapped-2026-square.png` (1080×1080), `agentwrapped-2026-story.png` (1080×1920), and `agentwrapped-2026.json` into the current directory. `--square` remains accepted for compatibility but is no longer necessary. I only open the wide image if you pass `--open`. The story card includes the install command under the IL Co mark. The npm name `agentwrapped` is taken, so the working install command and card CTA are `npx agentwrapped-cli`.
