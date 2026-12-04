@@ -126,6 +126,10 @@ em,.serif{font-family:Instrument,Georgia,serif;font-weight:400;letter-spacing:-.
 .story-beat h2{margin:20px 0 34px}
 .headliner{background:var(--ink);color:var(--paper);margin-top:30px;padding:56px;display:grid;grid-template-columns:1.15fr 1fr;gap:50px}
 .headliner h2{font:clamp(60px,7vw,108px)/1 Instrument,Georgia,serif;margin-bottom:0;overflow-wrap:anywhere}
+.model-name{display:flex;align-items:center;gap:.25em;min-width:0}
+.model-name>span:last-child{min-width:0;overflow-wrap:anywhere}
+.model-icon{width:.8em;height:.8em;display:inline-flex;flex-shrink:0}
+.model-icon svg{width:100%;height:100%;display:block;fill:currentColor}
 .headliner .artist-note{font-size:15px;margin-top:24px;color:#c4c8ba}
 .model-list{align-self:center}
 .model-row{display:grid;grid-template-columns:1fr auto;gap:8px 20px;margin-bottom:24px;font-size:14px}
@@ -288,7 +292,7 @@ nav a{font-size:19px}
 .story-beat{padding:48px 0}
 .story-beat h2{font-size:49px;margin:18px 0 28px}
 .headliner{display:block;padding:30px 24px;margin-top:24px}
-.headliner h2{font-size:64px;margin-bottom:20px}
+.headliner h2{font-size:clamp(42px,17vw,64px);margin-bottom:20px}
 .headliner .artist-note{font-size:13px}
 .model-list{margin-top:36px}
 .model-row{font-size:12px;margin-bottom:20px}

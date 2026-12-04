@@ -54,7 +54,7 @@ export function summary(s: Stats): string {
   if (s.wildCard) out.push(s.wildCard);
   if (s.eraLine) out.push(s.eraLine);
   if (s.modelsTried) out.push(`You tried ${s.modelsTried} model families in ${s.year}.`);
-  if (s.partialHours || s.partialTokens) for (const c of s.coverage ?? []) out.push(`${c.agent} coverage: ${c.timedRecords}/${c.records} timed session records; ${c.tokenRecords}/${c.records} with token usage`);
+  if (s.partialHours || s.partialTokens) for (const c of s.coverage ?? []) out.push(`${c.agent} coverage: ${c.timedRecords}/${c.records} timed session records; ${c.tokenRecords}/${c.records} with session token totals`);
   out.push(...s.funLines);
   if (s.topProjects) out.push(`Projects: ${s.topProjects.map(p => p.name).join(', ')}`);
   return out.join('\n');

@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { Resvg } from '@resvg/resvg-js';
 import { cardDisclosure, modelRing, BUILD_PALETTE } from '../src/design.js';
 import { AGENT_LOGOS, agentLogo } from '../src/agent-logos.js';
+import { modelLogo } from '../src/model-logos.js';
 import { publishedPage, landingPage } from '../worker/pages.js';
 import { computeStats } from '../src/stats.js';
 import { importSessions } from '../src/parsers/manual.js';
@@ -25,7 +26,10 @@ test('all agent marks are local, renderable and map only to their actual sources
   assert.equal(agentLogo('Codex (manual)'), AGENT_LOGOS.Codex);
   assert.equal(agentLogo('Codex CLI'), AGENT_LOGOS.Codex);
   assert.equal(agentLogo('unknown agent'), undefined);
-  for (const [name, svg] of Object.entries(AGENT_LOGOS)) {
+  assert.equal(modelLogo('Other'), undefined);
+  assert.equal(modelLogo('Codex CLI'), undefined, 'Model-family marks must not imply a coding client');
+  const modelMarks = ['Claude', 'GPT', 'Gemini'].map(name => [name, modelLogo(name)!] as const);
+  for (const [name, svg] of [...Object.entries(AGENT_LOGOS), ...modelMarks]) {
     assert.doesNotMatch(svg, /<script|<foreignObject|url\(|(?:href|src)=/);
     const pixels = new Resvg(svg, { fitTo: { mode: 'width', value: 64 }, font: { loadSystemFonts: false } }).render().pixels;
     assert.ok(pixels.some((v, i) => i % 4 === 3 && v > 128), `${name} must not be blank`);

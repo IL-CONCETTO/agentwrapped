@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { APP_NAME, BRAND_NAME, BRAND_URL } from './brand.js';
 import { cardDisclosure, headlineLines, heroNumber, plural, buildArtwork, BUILD_PALETTE } from './design.js';
 import { agentLogo } from './agent-logos.js';
+import { modelLogo } from './model-logos.js';
 import { GENRE_NAMES } from './categories.js';
 import type { Stats } from './types.js';
 import { modelExtremes, modelLabel } from './models.js';
@@ -25,9 +26,15 @@ function buildMark(x: number, y: number, size: number, agent?: string): any {
   return at(x, y, { width: size, height: size }, image(buildArtwork(size), size, size),
     logo ? at(size * .53, size * .46, { width: size * .57, height: size * .43, backgroundColor: darkLogo ? INK : PAPER, border: `2px solid ${darkLogo ? PAPER : INK}`, alignItems: 'center', justifyContent: 'center', transform: 'rotate(-8deg)' }, image(logo, size * .4, size * .3)) : undefined);
 }
-function stat(value: string, name: string, x: number, y: number, width: number, size = 46, labelSize = 16): any {
+function modelValue(value: string, width: number, size: number, color: string = INK, serif = false): any {
+  const logo = modelLogo(value), iconSize = size * .8, gap = size * .25;
+  return el({ width, alignItems: 'center', gap, color },
+    logo ? { type: 'img', props: { src: `data:image/svg+xml;base64,${Buffer.from(logo.replaceAll('currentColor', color)).toString('base64')}`, width: iconSize, height: iconSize } } : undefined,
+    el({ width: width - (logo ? iconSize + gap : 0), fontFamily: serif ? 'Instrument Serif' : 'Inter', fontSize: size, fontWeight: serif ? 400 : 700, letterSpacing: serif ? 0 : -1.8, lineHeight: 1.05, ...singleLine }, value));
+}
+function stat(value: string, name: string, x: number, y: number, width: number, size = 46, labelSize = 16, withModelLogo = false): any {
   return at(x, y, { width, flexDirection: 'column' },
-    el({ fontSize: size, fontWeight: 700, letterSpacing: -1.8, ...singleLine }, value),
+    withModelLogo ? modelValue(value, width, size) : el({ fontSize: size, fontWeight: 700, letterSpacing: -1.8, ...singleLine }, value),
     el({ fontSize: labelSize, letterSpacing: 1.5, marginTop: 8, textTransform: 'uppercase' }, name));
 }
 function anthem(stats: Stats, x: number, y: number, width: number, size = 28, color: string = INK): any {
@@ -86,7 +93,7 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     badges(stats, 84, 1035, true), buildMark(710, 987, 260, stats.agentSplit[0]?.name),
     hasTime ? stat(compact(stats.totalSessions), plural(stats.totalSessions, 'Session'), 80, 1350, 450, 56, 20) : undefined,
     stats.totalTokens !== undefined ? stat(compact(stats.totalTokens), 'Tokenmaxxing¹', 630, 1350, 370, 56, 20) : undefined,
-    artist ? stat(artist.name, `Top model / ${artist.percent}%`, 80, 1480, 520, 43, 20) : undefined,
+    artist ? stat(artist.name, `Top model / ${artist.percent}%`, 80, 1480, 520, 43, 20, true) : undefined,
     stats.longestStreak !== undefined ? stat(`${stats.longestStreak} ${plural(stats.longestStreak, 'day')}`, 'Longest streak', 630, 1480, 370, 43, 20) : undefined,
     anthem(stats, 80, 1615, 520, 34),
     stats.topMonth ? stat(stats.topMonth, 'Busiest month', 630, 1610, 370, 32, 19) : undefined,
@@ -99,7 +106,7 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     heading(60, 138), buildMark(872, 138, 120, stats.agentSplit[0]?.name), number(48, 285), label(unit, 70, 643, { fontSize: 15 }),
     genre ? at(70, 692, { width: 530, fontFamily: 'Instrument Serif', fontSize: 25, ...singleLine }, genre) : undefined,
     stats.topMonth ? label(`MONTH / ${stats.topMonth}`, 665, 697, { fontSize: 14 }) : undefined,
-    artist ? stat(artist.name, `Top model / ${artist.percent}%`, 60, 771, 320, 40) : undefined,
+    artist ? stat(artist.name, `Top model / ${artist.percent}%`, 60, 771, 320, 40, 16, true) : undefined,
     hasTime ? stat(compact(stats.totalSessions), plural(stats.totalSessions, 'Session'), 430, 771, 170, 40) : undefined,
     stats.totalTokens !== undefined ? stat(compact(stats.totalTokens), 'Tokenmaxxing¹', 635, 771, 180, 40, 12) : undefined,
     stats.longestStreak !== undefined ? stat(`${stats.longestStreak}d`, 'Streak', 850, 771, 170, 40) : undefined,
@@ -110,7 +117,7 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     heading(70, 148), number(55, 270), label(unit, 80, 625, { fontSize: 16 }), badges(stats, 78, 673),
     label(artist ? 'YOUR GO-TO MODEL' : 'YOUR YEAR / DECODED', 1032, 155, { color: PAPER }),
     artist ? at(1032, 194, { width: 480, color: PAPER, flexDirection: 'column' },
-      el({ fontFamily: 'Instrument Serif', fontSize: 64, lineHeight: 1.05, width: '100%', ...singleLine }, artist.name),
+      modelValue(artist.name, 480, 64, PAPER, true),
       el({ fontSize: 14, marginTop: 18 }, `${artist.percent}% of observed model tokens`)) : label('YOUR YEAR. YOUR WAY.', 1032, 203, { color: PAPER, fontSize: 14 }),
     modelNotes(1032, 310, 480, PAPER),
     buildMark(most.length ? 1190 : 1173, most.length ? 385 : 345, most.length ? 200 : 230, stats.agentSplit[0]?.name), anthem(stats, 1032, 610, 480, 32, PAPER),
