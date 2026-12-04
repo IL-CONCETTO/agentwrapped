@@ -1,10 +1,10 @@
-import { RECORD_PALETTE } from '../src/design.js';
+import { BUILD_PALETTE } from '../src/design.js';
 import { SERIF_FONT } from './font.js';
 
 export const css = `
 @font-face{font-family:Instrument;src:url(data:font/woff2;base64,${SERIF_FONT}) format('woff2');font-display:swap}
 
-:root{--paper:${RECORD_PALETTE.paper};--ink:${RECORD_PALETTE.ink};--orange:${RECORD_PALETTE.orange};--acid:${RECORD_PALETTE.acid};--line:${RECORD_PALETTE.ink}40}
+:root{--paper:${BUILD_PALETTE.paper};--ink:${BUILD_PALETTE.ink};--orange:${BUILD_PALETTE.orange};--acid:${BUILD_PALETTE.acid};--line:${BUILD_PALETTE.ink}40}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -36,7 +36,7 @@ em,.serif{font-family:Instrument,Georgia,serif;font-weight:400;letter-spacing:-.
 .download{display:inline-flex;align-items:center;justify-content:center;padding:15px 20px;border:1px solid currentColor;text-decoration:none;cursor:pointer;background:transparent;color:inherit;font-size:13px;line-height:1.3}
 .download:hover{background:var(--ink);color:var(--paper)}
 
-/* The landing is a physical record sleeve, not a stats dashboard. */
+/* A coding-native editorial poster with cut-corner prompt artwork. */
 .landing{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:center;min-height:740px;padding:70px 0 90px}
 .landing .kicker{margin-bottom:30px}
 .landing h1{margin-bottom:28px;max-width:730px}
@@ -47,19 +47,27 @@ em,.serif{font-family:Instrument,Georgia,serif;font-weight:400;letter-spacing:-.
 .command button{border:1px solid #eeeadd66;color:var(--paper);background:transparent;font-size:12px;padding:7px 11px;cursor:pointer}
 .command button:hover{background:var(--paper);color:var(--ink)}
 .command-note{font:11px/1.6 'Courier New',monospace;color:#555b50}
-.sleeve-wrap{position:relative;padding:30px 14px 0 0}
-.sleeve-wrap:before{content:'';position:absolute;inset:36px 0 -14px 24px;background:var(--ink);transform:rotate(4deg)}
-.sample-sleeve{position:relative;background:var(--orange);padding:30px;aspect-ratio:.89;transform:rotate(-4deg);display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--ink)}
+.poster-wrap{position:relative;padding:30px 14px 0 0}
+.poster-wrap:before{content:'';position:absolute;inset:36px 0 -14px 24px;background:var(--ink);transform:rotate(4deg)}
+.sample-poster{position:relative;background:var(--orange);padding:30px;aspect-ratio:.89;transform:rotate(-4deg);display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--ink)}
 .sample-meta{display:flex;justify-content:space-between;gap:12px;font:10px 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
-.sample-sleeve h2{font:clamp(36px,4vw,60px)/.95 Instrument,Georgia,serif;letter-spacing:-.04em;max-width:70%;margin:24px 0 0}
-.sample-art{width:59%;position:absolute;right:-6%;top:25%;transform:rotate(20deg)}
+.sample-poster h2{font:clamp(36px,4vw,60px)/.95 Instrument,Georgia,serif;letter-spacing:-.04em;max-width:70%;margin:24px 0 0}
+.sample-art{width:52%;position:absolute;right:-4%;top:26%;transform:rotate(9deg)}
 .sample-art svg{width:100%;height:auto}
 .sample-number{font-size:clamp(110px,13vw,205px);font-weight:800;letter-spacing:-.1em;line-height:1;color:var(--paper);position:relative;margin-top:40px}
 .sample-unit{font:11px 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase;margin:6px 0 25px}
 .sample-bottom{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:12px}
 .sample-caption{position:relative;text-align:center;margin:32px 0 0;font:10px 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
 .tape{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font:11px 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
-.tape b{color:var(--orange);font-size:24px;line-height:1}
+.agent-chip{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font:12px/1.3 Arial,Helvetica,sans-serif;text-transform:none;letter-spacing:0}
+.agent-chip small{font-size:10px;opacity:.7}
+.agent-icon{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;background:var(--paper);border:1px solid var(--line);padding:6px;flex-shrink:0}
+.agent-icon svg{width:100%;height:100%;display:block}
+.manual-import{font-size:10px}
+.toolkit{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0;border-bottom:1px solid var(--line)}
+.toolkit>div{display:flex;gap:22px;flex-wrap:wrap}
+.toolkit .agent-icon{width:46px;height:46px;padding:8px}
+
 .intro{padding:100px 0}
 .intro h2{max-width:1000px}
 .intro h2 em{color:var(--orange)}
@@ -86,8 +94,8 @@ em,.serif{font-family:Instrument,Georgia,serif;font-weight:400;letter-spacing:-.
 .number{position:relative;width:max-content;max-width:100%;font-size:clamp(160px,22vw,340px);letter-spacing:-.095em;line-height:1.02;font-weight:800;color:var(--paper);white-space:nowrap}
 .number.long{font-size:clamp(90px,16vw,248px)}
 .hero .label{font-size:12px;margin:12px 0 0 10px}
-.record{position:absolute;right:-70px;top:70px;width:42%;transform:rotate(-20deg)}
-.record svg{width:100%;height:auto}
+.build-art{position:absolute;right:-40px;top:60px;width:38%;transform:rotate(8deg)}
+.build-art svg{width:100%;height:auto}
 .cover-bottom{width:58%;position:relative;z-index:1;display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding-top:18px}
 .cover-bottom .label:last-child{text-align:right}
 .stats-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));padding:30px 0 46px;border-bottom:1px solid var(--ink);gap:24px}
@@ -160,17 +168,17 @@ footer .brand span{display:block;font:10px/1.8 'Courier New',monospace;letter-sp
 .motion-ready [data-beat].in-view [data-reveal]{animation:reveal .75s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i,0)*150ms)}
 .counting .final{opacity:0;animation:restore-number 0s 1.3s forwards}
 .counter{position:absolute;inset:0;animation:hide-counter 0s 1.3s forwards}
-.motion-ready .record{animation:record-in 1.4s cubic-bezier(.16,1,.3,1) both}
-.motion-ready .sample-sleeve{animation:sleeve-in 1.1s cubic-bezier(.16,1,.3,1) both}
+.motion-ready .build-art{animation:build-in 1.4s cubic-bezier(.16,1,.3,1) both}
+.motion-ready .sample-poster{animation:poster-in 1.1s cubic-bezier(.16,1,.3,1) both}
 }
 
 @keyframes reveal{from{opacity:0;translate:0 24px}
 to{opacity:1;translate:0 0}
 }
-@keyframes record-in{from{transform:translateX(20%) rotate(15deg)}
+@keyframes build-in{from{transform:translate(15%,10%) rotate(-8deg)}
 to{transform:translateX(0) rotate(-20deg)}
 }
-@keyframes sleeve-in{from{opacity:0;transform:translateY(40px) rotate(3deg)}
+@keyframes poster-in{from{opacity:0;transform:translateY(40px) rotate(3deg)}
 to{opacity:1;transform:translateY(0) rotate(-4deg)}
 }
 @keyframes restore-number{to{opacity:1}
@@ -192,7 +200,7 @@ nav{height:78px}
 .landing-copy>p{font-size:15px}
 .command{gap:12px;padding:15px}
 .command code{font-size:12px}
-.sample-sleeve{padding:22px}
+.sample-poster{padding:22px}
 .sample-meta{font-size:8px}
 .sample-unit{font-size:9px}
 .sample-bottom{font-size:10px}
@@ -202,7 +210,7 @@ nav{height:78px}
 .headliner{padding:36px;gap:30px}
 .headliner h2{font-size:65px}
 .composition{min-height:380px;padding:28px}
-.record{top:75px;width:47%}
+.build-art{top:75px;width:47%}
 .hero .label{font-size:10px}
 .genre,.evolution{padding:36px}
 .wildcard-section{padding:45px 36px}
@@ -223,15 +231,15 @@ nav a{font-size:19px}
 .command{margin-top:24px;max-width:100%;padding:16px}
 .command code{font-size:13px}
 .command-note{font-size:10px}
-.sleeve-wrap{margin:0 16px 0 7px;padding-top:20px}
-.sample-sleeve{padding:24px;aspect-ratio:.94}
+.poster-wrap{margin:0 16px 0 7px;padding-top:20px}
+.sample-poster{padding:24px;aspect-ratio:.94}
 .sample-meta{font-size:8px}
-.sample-sleeve h2{font-size:40px}
+.sample-poster h2{font-size:40px}
 .sample-number{font-size:130px;margin-top:24px}
 .sample-unit{margin-bottom:20px}
 .sample-art{top:27%;width:59%}
 .sample-caption{font-size:8px}
-.tape{font-size:9px;gap:8px;flex-wrap:wrap;justify-content:center}
+.tape{gap:14px;flex-wrap:wrap;justify-content:flex-start}.agent-chip{font-size:11px;gap:7px}.agent-icon{width:34px;height:34px;padding:5px}.toolkit{align-items:flex-start;flex-direction:column;gap:14px}.toolkit>div{gap:14px}
 .tape b{font-size:18px}
 .intro{padding:60px 0}
 .intro h2{font-size:45px}
@@ -251,7 +259,7 @@ nav a{font-size:19px}
 .number{font-size:clamp(100px,38vw,205px);letter-spacing:-.09em}
 .number.long{font-size:clamp(65px,24vw,140px)}
 .hero .label{font-size:10px;margin-left:5px;margin-top:10px}
-.record{right:-82px;top:73px;width:58%;opacity:.22}
+.build-art{right:-82px;top:73px;width:58%;opacity:.22}
 .cover-bottom{width:100%;gap:15px;padding-top:16px}
 .cover-bottom .label{font-size:10px;max-width:65%}
 .cover-bottom .label:last-child{max-width:35%}

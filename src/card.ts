@@ -3,11 +3,12 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
 import { APP_NAME, BRAND_NAME, BRAND_URL } from './brand.js';
-import { headlineLines, heroNumber, plural, recordArtwork, RECORD_PALETTE } from './design.js';
+import { cardDisclosure, headlineLines, heroNumber, plural, buildArtwork, BUILD_PALETTE } from './design.js';
+import { agentLogo } from './agent-logos.js';
 import { GENRE_NAMES } from './categories.js';
 import type { Stats } from './types.js';
 
-const { paper: PAPER, ink: INK, orange: ORANGE } = RECORD_PALETTE;
+const { paper: PAPER, ink: INK, orange: ORANGE } = BUILD_PALETTE;
 type Style = Record<string, unknown>;
 function el(style: Style, ...children: any[]): any {
   return { type: 'div', props: { style: { display: 'flex', ...style }, children: children.flat().filter(c => c !== undefined) } };
@@ -16,8 +17,11 @@ const at = (x: number, y: number, style: Style, ...children: any[]) => el({ posi
 const compact = (n: number) => Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const label = (text: string, x: number, y: number, style: Style = {}) => at(x, y, { fontSize: 14, letterSpacing: 1.5, textTransform: 'uppercase', ...style }, text);
 const singleLine = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
-function disc(x: number, y: number, size: number): any {
-  return { type: 'img', props: { src: `data:image/svg+xml;base64,${Buffer.from(recordArtwork(size)).toString('base64')}`, width: size, height: size, style: { position: 'absolute', left: x, top: y } } };
+function buildMark(x: number, y: number, size: number, agent?: string): any {
+  const logo = agent ? agentLogo(agent) : undefined;
+  const image = (svg: string, width: number, height: number) => ({ type: 'img', props: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, width, height } });
+  return at(x, y, { width: size, height: size }, image(buildArtwork(size), size, size),
+    logo ? at(size * .53, size * .46, { width: size * .57, height: size * .43, backgroundColor: PAPER, border: `2px solid ${INK}`, alignItems: 'center', justifyContent: 'center', transform: 'rotate(-8deg)' }, image(logo, size * .4, size * .3)) : undefined);
 }
 function stat(value: string, name: string, x: number, y: number, width: number, size = 46, labelSize = 16): any {
   return at(x, y, { width, flexDirection: 'column' },
@@ -27,7 +31,7 @@ function stat(value: string, name: string, x: number, y: number, width: number, 
 function anthem(stats: Stats, x: number, y: number, width: number, size = 28, color: string = INK): any {
   const project = stats.topProjects?.[0];
   return project ? at(x, y, { width, flexDirection: 'column', color },
-    el({ fontSize: size >= 34 ? 19 : 15, letterSpacing: 1.5 }, `YOUR ANTHEM / ${project.sessions} ${plural(project.sessions, 'SESSION')}`),
+    el({ fontSize: size >= 34 ? 19 : 15, letterSpacing: 1.5 }, `MAIN QUEST / ${project.sessions} ${plural(project.sessions, 'SESSION')}`),
     el({ fontFamily: 'Instrument Serif', fontSize: size, marginTop: 6, width: '100%', ...singleLine }, project.name)) : undefined;
 }
 function badges(stats: Stats, x: number, y: number, vertical = false): any {
@@ -60,7 +64,7 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
   const genre = stats.category ? GENRE_NAMES[stats.category] : undefined;
   const unit = hasTime ? `ESTIMATED ${plural(Math.round(stats.estimatedHours ?? 0), 'HOUR')}${stats.partialHours ? ' / PARTIAL LOGS' : ''}` : plural(stats.totalSessions, 'SESSION');
   const rootStyle = { width: w, height: h, color: INK, backgroundColor: PAPER, fontFamily: 'Inter', position: 'relative', overflow: 'hidden' };
-  const header = [label('agentwrapped', story ? 80 : 60, story ? 64 : 42, { fontSize: story ? 24 : 20, fontWeight: 700, letterSpacing: -1 }), label(`${stats.year} / ON RECORD`, story ? 775 : square ? 790 : 1290, story ? 70 : 47, { fontSize: 14 })];
+  const header = [label('agentwrapped', story ? 80 : 60, story ? 64 : 42, { fontSize: story ? 24 : 20, fontWeight: 700, letterSpacing: -1 }), label(`${stats.year} / BUILD MODE`, story ? 775 : square ? 790 : 1290, story ? 70 : 47, { fontSize: 14 })];
   const heading = (x: number, y: number) => at(x, y, { width: titleWidth, flexDirection: 'column', fontFamily: 'Instrument Serif', fontSize: titleSize, letterSpacing: -2, lineHeight: .97 }, title.map(line => el({}, line)));
   const number = (x: number, y: number) => at(x, y, { color: PAPER, fontSize: heroSize, fontWeight: 700, letterSpacing: -heroSize * .065, lineHeight: 1.15 }, hero);
   const brand = (x: number, y: number, color: string = INK) => at(x, y, { flexDirection: 'column', color },
@@ -71,20 +75,20 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     at(32, 126, { width: 1016, height: 1180, backgroundColor: ORANGE }),
     heading(80, 174), number(66, 427), label(unit, 88, 855, { fontSize: 18, letterSpacing: 2 }),
     genre ? at(84, 920, { fontFamily: 'Instrument Serif', fontSize: 40, width: 900, ...singleLine }, genre) : undefined,
-    badges(stats, 84, 1035, true), disc(710, 987, 280),
+    badges(stats, 84, 1035, true), buildMark(710, 987, 260, stats.agentSplit[0]?.name),
     hasTime ? stat(compact(stats.totalSessions), plural(stats.totalSessions, 'Session'), 80, 1350, 450, 56, 20) : undefined,
     stats.totalTokens !== undefined ? stat(compact(stats.totalTokens), stats.partialTokens ? 'Tokens / partial logs' : 'Tokens¹', 630, 1350, 370, 56, 20) : undefined,
     artist ? stat(artist.name, `Top model / ${artist.percent}%`, 80, 1480, 520, 43, 20) : undefined,
     stats.longestStreak !== undefined ? stat(`${stats.longestStreak} ${plural(stats.longestStreak, 'day')}`, 'Longest streak', 630, 1480, 370, 43, 20) : undefined,
     anthem(stats, 80, 1615, 520, 34),
-    stats.topMonth ? stat(stats.topMonth, 'Most played month', 630, 1610, 370, 32, 19) : undefined,
+    stats.topMonth ? stat(stats.topMonth, 'Busiest month', 630, 1610, 370, 32, 19) : undefined,
     stats.wildCard ? at(80, 1715, { fontFamily: 'Instrument Serif', fontSize: 30, lineHeight: 1.15, width: 920, maxHeight: 75, overflow: 'hidden' }, stats.wildCard) : undefined,
     at(80, 1807, { width: 920, height: 1, backgroundColor: INK }), brand(80, 1822),
     label('COUNTED, NOT COMPARED.', 630, 1830, { fontSize: 13 }),
     label(`get yours: npx ${APP_NAME}`, 80, 1880, { textTransform: 'none', fontSize: 24, letterSpacing: 0 }),
   ) : square ? el(rootStyle, header,
     at(24, 100, { width: 1032, height: 630, backgroundColor: ORANGE }),
-    heading(60, 138), disc(872, 138, 136), number(48, 285), label(unit, 70, 643, { fontSize: 15 }),
+    heading(60, 138), buildMark(872, 138, 120, stats.agentSplit[0]?.name), number(48, 285), label(unit, 70, 643, { fontSize: 15 }),
     genre ? at(70, 692, { width: 530, fontFamily: 'Instrument Serif', fontSize: 25, ...singleLine }, genre) : undefined,
     stats.topMonth ? label(`MONTH / ${stats.topMonth}`, 665, 697, { fontSize: 14 }) : undefined,
     artist ? stat(artist.name, `Top model / ${artist.percent}%`, 60, 771, 320, 40) : undefined,
@@ -96,20 +100,20 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     at(24, 112, { width: 964, height: 625, backgroundColor: ORANGE }),
     at(988, 112, { width: 588, height: 625, backgroundColor: INK }),
     heading(70, 148), number(55, 270), label(unit, 80, 625, { fontSize: 16 }), badges(stats, 78, 673),
-    label(artist ? 'YOUR TOP ARTIST' : 'SIDE B / THE LINER NOTES', 1032, 155, { color: PAPER }),
+    label(artist ? 'YOUR GO-TO MODEL' : 'YOUR YEAR / DECODED', 1032, 155, { color: PAPER }),
     artist ? at(1032, 194, { width: 480, color: PAPER, flexDirection: 'column' },
       el({ fontFamily: 'Instrument Serif', fontSize: 64, lineHeight: 1.05, width: '100%', ...singleLine }, artist.name),
-      el({ fontSize: 14, marginTop: 18 }, `${artist.percent}% of observed model tokens`)) : label('YOUR YEAR. YOUR OWN RHYTHM.', 1032, 203, { color: PAPER, fontSize: 14 }),
-    disc(1173, 345, 230), anthem(stats, 1032, 610, 480, 32, PAPER),
+      el({ fontSize: 14, marginTop: 18 }, `${artist.percent}% of observed model tokens`)) : label('YOUR YEAR. YOUR WAY.', 1032, 203, { color: PAPER, fontSize: 14 }),
+    buildMark(1173, 345, 230, stats.agentSplit[0]?.name), anthem(stats, 1032, 610, 480, 32, PAPER),
     genre ? at(1032, 695, { width: 480, color: PAPER, fontSize: 17, ...singleLine }, genre) : undefined,
     hasTime ? stat(compact(stats.totalSessions), plural(stats.totalSessions, 'Session'), 60, 768, 230) : undefined,
     stats.totalTokens !== undefined ? stat(compact(stats.totalTokens), stats.partialTokens ? 'Tokens / partial logs' : 'Tokens¹', 340, 768, 250) : undefined,
     stats.longestStreak !== undefined ? stat(`${stats.longestStreak} ${plural(stats.longestStreak, 'day')}`, 'Longest streak', 660, 768, 250) : undefined,
-    stats.topMonth ? stat(stats.topMonth, 'Most played month', 1010, 775, 300, 36) : undefined,
+    stats.topMonth ? stat(stats.topMonth, 'Busiest month', 1010, 775, 300, 36) : undefined,
     brand(1370, 802),
   );
   // Clarifications stay on the image, even when the card is separated from its page.
-  const note = [stats.totalTokens !== undefined ? stats.selfReported ? '¹ Cache inclusion not verified.' : '¹ Cache reads excluded.' : '', stats.selfReported ? 'Includes self-reported totals.' : ''].filter(Boolean).join(' ');
+  const note = cardDisclosure(stats);
   if (note) root.props.children.push(label(note, story ? 630 : 60, story ? 1864 : square ? 1042 : 868, { width: story ? 370 : square ? 960 : 1480, fontSize: story ? 16 : 14, lineHeight: 1.2, textTransform: 'none', letterSpacing: 0 }));
   const svg = await satori(root, { width: w, height: h, fonts: [
     { name: 'Inter', data: regular, weight: 400, style: 'normal' },

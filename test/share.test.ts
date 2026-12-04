@@ -33,7 +33,7 @@ test('square streak and story month stay in their own footer columns', async () 
   }
 });
 
-test('one or two story badges remain inside the label area, clear of record and footer', async () => {
+test('one or two story badges remain inside the label area, clear of artwork and footer', async () => {
   const base = computeStats(await importSessions('test/fixtures/demo.json'), 2026, true);
   const baseline = await sharp(await renderCard({ ...base, badges: [] }, 'story')).removeAlpha().raw().toBuffer();
   for (const badges of [['Night owl'], ['Context Switcher', 'Marathoner']]) {
