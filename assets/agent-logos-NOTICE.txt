@@ -1,5 +1,9 @@
 Agent names and marks identify supported sources, not endorsements or affiliations.
 All trademarks belong to their respective owners. Everything is bundled; no runtime requests.
+Model-family marks identify the model provider, not which coding client was used.
+Claude: https://raw.githubusercontent.com/simple-icons/simple-icons/16.35.0/icons/claude.svg (CC0-1.0)
+OpenAI / GPT: https://unpkg.com/@lobehub/icons-static-svg@1.102.0/icons/openai.svg (MIT, LobeHub license below)
+Gemini model family: reuses the Gemini CLI source mark below (CC0-1.0).
 
 Claude Code: https://raw.githubusercontent.com/simple-icons/simple-icons/16.35.0/icons/claudecode.svg
 Codex: https://unpkg.com/@lobehub/icons-static-svg@1.102.0/icons/codex.svg

@@ -36,6 +36,7 @@ export interface Parser {
 }
 
 export interface Split { name: string; count: number; percent: number }
+export interface ModelUsage { name: string; tokens: number }
 export interface Era { startMonth: number; endMonth: number; theme: string; kind: 'genre' | 'model'; sessions: number }
 export interface Stats {
   year: number;
@@ -52,6 +53,8 @@ export interface Stats {
   topMonth?: string;
   topProjects?: { name: string; sessions: number }[];
   modelSplit: Split[];
+  /** Named models with positive, recorded non-cache usage; never inferred from settings. */
+  modelUsage?: ModelUsage[];
   agentSplit: Split[];
   dayOfWeek?: number[];
   hourOfDay?: number[];

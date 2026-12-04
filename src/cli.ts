@@ -12,6 +12,7 @@ import { computeStats } from './stats.js';
 import { renderCards } from './card.js';
 import type { Stats } from './types.js';
 import { GENRE_NAMES } from './categories.js';
+import { modelExtremes } from './models.js';
 
 const HELP = `${APP_NAME} — your year with coding agents, counted locally
 
@@ -37,8 +38,13 @@ export function summary(s: Stats): string {
   const out = [`${s.year} / ${s.totalSessions} sessions${s.selfReported ? ' (includes self-reported totals)' : ''}`];
   if (s.totalPrompts !== undefined) out.push(`${s.totalPrompts} prompts`);
   if (s.estimatedHours !== undefined) out.push(`${s.estimatedHours} estimated hours${s.partialHours ? ' (partial logs)' : ''}`);
-  if (s.totalTokens !== undefined) out.push(`${s.totalTokens.toLocaleString('en-US')} tokens${s.partialTokens ? ' (partial logs)' : ''} — cache reads excluded from parsed logs`);
+  if (s.totalTokens !== undefined) out.push(`Tokenmaxxing: ${s.totalTokens.toLocaleString('en-US')} tokens${s.partialTokens ? ' (partial logs)' : ''} — ${s.selfReported ? 'includes self-reported totals; cache inclusion not verified' : 'cache reads excluded'}`);
   if (s.cacheReadTokens) out.push(`${s.cacheReadTokens.toLocaleString('en-US')} cache-read tokens (separate)`);
+  const { most, least } = modelExtremes(s.modelUsage);
+  if (most.length) out.push(`${most.length > 1 ? 'Joint most-used models' : 'Most-used model'}: ${most.map(m => m.name).join(', ')} / ${most[0]!.tokens.toLocaleString('en-US')} recorded tokens${most.length > 1 ? ' each' : ''}`);
+  if (least.length) out.push(`${least.length > 1 ? 'Joint least-used models' : 'Least-used model'}: ${least.map(m => m.name).join(', ')} / ${least[0]!.tokens.toLocaleString('en-US')} recorded tokens${least.length > 1 ? ' each' : ''}`);
+  if (most.length && !least.length) out.push(s.modelUsage!.length === 1 ? 'Only one named model has recorded token usage; no least-used comparison.' : 'All named models with recorded token usage are tied.');
+  if (most.length) out.push('Model ranking uses recorded non-cache tokens only; missing usage is not zero.');
   if (s.activeDays !== undefined) out.push(`${s.activeDays} active days${s.selfReported ? ' (self-reported)' : ''}`);
   if (s.persona) out.push(s.persona);
   if (s.modelSplit[0]) out.push(`Your top artist: ${s.modelSplit[0].name} ${s.modelSplit[0].percent}%`);
@@ -48,7 +54,7 @@ export function summary(s: Stats): string {
   if (s.wildCard) out.push(s.wildCard);
   if (s.eraLine) out.push(s.eraLine);
   if (s.modelsTried) out.push(`You tried ${s.modelsTried} model families in ${s.year}.`);
-  if (s.partialHours || s.partialTokens) for (const c of s.coverage ?? []) out.push(`${c.agent} coverage: ${c.timedRecords}/${c.records} timed session records; ${c.tokenRecords}/${c.records} with token usage`);
+  if (s.partialHours || s.partialTokens) for (const c of s.coverage ?? []) out.push(`${c.agent} coverage: ${c.timedRecords}/${c.records} timed session records; ${c.tokenRecords}/${c.records} with session token totals`);
   out.push(...s.funLines);
   if (s.topProjects) out.push(`Projects: ${s.topProjects.map(p => p.name).join(', ')}`);
   return out.join('\n');
