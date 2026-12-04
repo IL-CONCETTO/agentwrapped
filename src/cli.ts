@@ -31,7 +31,7 @@ Usage: npx ${APP_NAME} [options]
   --version           Show version
 
 No LLM, telemetry, or runtime network except a confirmed publish.
-Publishing needs AGENTWRAPPED_URL pointing at your deployed Worker.
+Publishing is optional; AGENTWRAPPED_URL overrides the hosted share service.
 `;
 export function summary(s: Stats): string {
   const out = [`${s.year} / ${s.totalSessions} sessions${s.selfReported ? ' (includes self-reported totals)' : ''}`];
