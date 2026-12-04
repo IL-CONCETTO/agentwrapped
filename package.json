@@ -1,6 +1,6 @@
 {
   "name": "agentwrapped-cli",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "A local, offline year in review for AI coding agents",
   "type": "module",
   "bin": {
@@ -16,7 +16,7 @@
   },
   "license": "MIT",
   "author": "Vinith at IL Co (https://ilco.ilconcetto.org)",
-  "homepage": "https://ilco.ilconcetto.org",
+  "homepage": "https://agentwrapped.ilconcetto.org",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/IL-CONCETTO/agentwrapped.git"
