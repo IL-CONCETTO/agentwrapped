@@ -94,8 +94,10 @@ export function clineParser(name: string, roots: string[], sessionRoots: string[
     },
   };
 }
+/** Keeps `OPENCODE_DB`, which selects OpenCode's own database, from redirecting a fork's reader. */
+export const NO_OVERRIDE = '';
 /** Kilo Code moved from Cline-style task files to an OpenCode-style `kilo.db`; read both, as one agent. */
-export function kiloParser(tasks: Parser = clineParser('Kilo Code', clineRoots(KILO_EXTENSION)), database: Parser = opencodeParser(kiloRoots(), undefined, { name: 'Kilo Code', database: 'kilo' })): Parser {
+export function kiloParser(tasks: Parser = clineParser('Kilo Code', clineRoots(KILO_EXTENSION)), database: Parser = opencodeParser(kiloRoots(), NO_OVERRIDE, { name: 'Kilo Code', database: 'kilo' })): Parser {
   const diag = diagnostics(), parts = [tasks, database];
   return {
     name: 'Kilo Code', diagnostics: diag,

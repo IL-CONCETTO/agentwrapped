@@ -142,6 +142,10 @@ test('Kilo Code: legacy task files and the kilo.db store count as one agent', ()
   assert.deepEqual([found[0]!.inputTokens, found[0]!.outputTokens, found[0]!.cacheReadTokens], [200, 30, 70]);
   assert.deepEqual(kiloRoots('/home/x', {}), [path.join('/home/x', '.local', 'share', 'kilo')]);
   assert.deepEqual(await all(opencodeParser(data)), []);
+  process.env.OPENCODE_DB = path.join(root, 'elsewhere.db');
+  process.env.KILO_DATA_DIR = data;
+  try { assert.deepEqual((await all(kiloParser(clineParser('Kilo Code', [])))).map(s => s.id), ['ses_1']); }
+  finally { delete process.env.OPENCODE_DB; delete process.env.KILO_DATA_DIR; }
 }));
 
 test('Cursor: chats from the state database, inline and per-bubble layouts, zero counters stay unknown', () => temp(async root => {
