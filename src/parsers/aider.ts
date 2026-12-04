@@ -41,12 +41,12 @@ export function aiderParser(roots = aiderRoots(), cwd = process.cwd()): Parser {
             ambiguousModels = false;
             if (s) { setProject(s, path.dirname(file)); s.events = undefined; }
           } else if (s) {
-            if (line.startsWith('#### ')) { s.promptCount++; s.topicHint ??= categorize(line.slice(5)); if (model && !ambiguousModels) s.models[model] ??= 0; }
+            if (line.startsWith('#### ')) { s.promptCount++; s.topicHint ??= categorize(line.slice(5)); if (model) s.models[model] ??= 0; }
             const m = /^> (?:Main model|Model): (\S+)(?: with (\S+) edit format(?:, .*)?)?\s*$/.exec(line);
             if (m) model = m[1]!.trim();
             if (m?.[2] === 'architect' || line.startsWith('> Editor model:')) {
               // Architect and editor calls share unlabeled token reports, including in verbose logs.
-              // Preserve session totals, but never guess a per-model allocation for this session.
+              // Keep earlier measured usage and prompted model observations; only later allocation is unknown.
               ambiguousModels = true;
             }
             const tokens = /^> Tokens: ([\d.,]+k?) sent, ([\d.,]+k?) received\./i.exec(line);

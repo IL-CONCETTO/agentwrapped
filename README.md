@@ -61,7 +61,7 @@ Tokenmaxxing is your recorded input + output token total, not a leaderboard or a
 
 Only positive, measured usage earns a place in that comparison. A model observed without usage is not a zero-token loser; manual totals, unknown placeholders and unsafe identifiers are not ranked. Ties are explicit. One measured model means no least-used comparison; if all measured models tie, there is no least-used loser. Partial logs remain labeled. Model identifiers are normalized to lowercase and known provider prefixes are removed; paths and arbitrary text are not included. Open models such as DeepSeek and Qwen can rank too; the existing family percentages are unchanged.
 
-Aider Architect-mode histories share unlabeled token reports between the architect and editor. Their session totals still count, but model allocation stays unknown rather than guessing; those tokens appear under Other and cannot earn a named-model ranking. Model-family logos identify Claude, OpenAI/GPT and Gemini, not which coding client ran them; unsupported families stay text-only.
+Aider Architect-mode histories share unlabeled token reports between the architect and editor. Their session totals and prompted model observations still count, as does any measured code-mode usage before the switch. Ambiguous token allocations stay unknown rather than guessing; those tokens appear under Other and cannot earn a named-model ranking. Model-family logos identify Claude, OpenAI/GPT and Gemini, not which coding client ran them; unsupported families stay text-only.
 
 Named-model rankings are additive stats; older saved shares still work without them. Self-hosters should deploy the updated Worker before running the new CLI, because older Workers reject unknown fields.
 
