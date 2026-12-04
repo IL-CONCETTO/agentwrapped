@@ -109,7 +109,7 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     brand(1370, 802),
   );
   // Clarifications stay on the image, even when the card is separated from its page.
-  const note = [stats.totalTokens !== undefined ? '¹ Cache reads excluded.' : '', stats.selfReported ? 'Includes self-reported totals.' : ''].filter(Boolean).join(' ');
+  const note = [stats.totalTokens !== undefined ? stats.selfReported ? '¹ Cache inclusion not verified.' : '¹ Cache reads excluded.' : '', stats.selfReported ? 'Includes self-reported totals.' : ''].filter(Boolean).join(' ');
   if (note) root.props.children.push(label(note, story ? 630 : 60, story ? 1864 : square ? 1042 : 868, { width: story ? 370 : square ? 960 : 1480, fontSize: story ? 16 : 14, lineHeight: 1.2, textTransform: 'none', letterSpacing: 0 }));
   const svg = await satori(root, { width: w, height: h, fonts: [
     { name: 'Inter', data: regular, weight: 400, style: 'normal' },
