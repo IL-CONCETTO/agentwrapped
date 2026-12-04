@@ -73,6 +73,11 @@ test('model-only imports rank positive counts without inventing aggregate totals
     assert.equal(stats.inputTokens, undefined);
     assert.equal(stats.outputTokens, undefined);
     assert.equal(stats.partialTokens, true);
+    const html = await publishedPage(stats, 'abcdefghij', 'https://example.test').text();
+    assert.match(html, /Total unavailable/);
+    assert.match(html, /Most-used model/);
+    assert.match(html, /Least-used model/);
+    assert.match(html, /missing totals are not zero/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
