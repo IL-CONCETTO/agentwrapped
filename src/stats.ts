@@ -1,6 +1,7 @@
 import type { Session, Split, Stats } from './types.js';
 import { BUCKETS, dominantGenre } from './categories.js';
 import { enrichStory, type StorySession } from './story.js';
+import { modelName } from './models.js';
 
 export const GAP_MS = 15 * 60 * 1000;
 const dayKey = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -39,6 +40,7 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   const months = Array.from({ length: 12 }, () => ({ ms: 0, sessions: 0 }));
   const dow = Array<number>(7).fill(0), hours = Array<number>(24).fill(0);
   const story: StorySession[] = [];
+  const namedModels = new Map<string, number>();
   let ms = 0, inputTokens = 0, outputTokens = 0, reportedTokens = 0, hasCombinedTokens = false, cache = 0, totalSessions = 0, prompts = 0, knownTimes = 0, knownTokens = 0, knownPrompts = 0, manualDays = 0;
   for (const s of sessions) {
     const count = s.reportedSessions ?? 1;
@@ -53,6 +55,10 @@ export function computeStats(input: Session[], year: number, showProjects = fals
     const category = s.topicHint && Object.hasOwn(categories, s.topicHint) ? s.topicHint : 'other';
     categories[category]!++;
     for (const [model, n] of Object.entries(s.models)) if (n > 0 && Number.isFinite(n)) { const family = modelFamily(model); modelCounts[family] = (modelCounts[family] ?? 0) + n; }
+    if (!s.selfReported && s.tokensKnown !== false) for (const [raw, tokens] of Object.entries(s.models)) {
+      const name = modelName(raw);
+      if (name && tokens > 0 && Number.isFinite(tokens)) namedModels.set(name, (namedModels.get(name) ?? 0) + tokens);
+    }
     const events = s.events?.map(e => e.timestamp).filter(d => d.getFullYear() === year).sort((a, b) => +a - +b);
     const duration = events ? activeTime(events, year) : s.activeMs;
     if (s.timeKnown !== false) { ms += duration; knownTimes++; }
@@ -111,6 +117,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   if (showProjects && Object.keys(projects).length) stats.topProjects = Object.entries(projects).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5).map(([name, sessions]) => ({ name: name.replace(/[\x00-\x1f<>\\/]/g, '').slice(0, 60) || 'Unnamed project', sessions }));
   stats.category = dominantGenre(categories);
   enrichStory(stats, story);
+  // Never truncate a ranking and accidentally label a top-N model the least-used.
+  if (namedModels.size && namedModels.size <= 128) stats.modelUsage = [...namedModels].map(([name, tokens]) => ({ name, tokens })).sort((a, b) => b.tokens - a.tokens || a.name.localeCompare(b.name));
   if (stats.estimatedHours !== undefined && stats.agentSplit[0]) stats.funLines.push(`You spent ${stats.estimatedHours} estimated hours with your coding agents this year`);
   if (stats.longestStreak !== undefined) stats.funLines.push(`Your longest streak: ${stats.longestStreak} days`);
   if (stats.topMonth) stats.funLines.push(`Most played month: ${stats.topMonth}`);

@@ -22,8 +22,8 @@ export function headlineLines(persona?: string, stats?: Stats): [string, string]
 }
 export const heroNumber = (n: number): string => Math.round(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
 export const plural = (n: number, word: string): string => n === 1 ? word : `${word}${word === word.toUpperCase() ? 'S' : 's'}`;
-export function cardDisclosure(stats: Pick<Stats, 'totalTokens' | 'selfReported'>): string {
-  return [stats.totalTokens !== undefined ? stats.selfReported ? '¹ Cache inclusion not verified.' : '¹ Cache reads excluded.' : '', stats.selfReported ? 'Includes self-reported totals.' : ''].filter(Boolean).join(' ');
+export function cardDisclosure(stats: Pick<Stats, 'totalTokens' | 'selfReported'> & Partial<Pick<Stats, 'partialTokens'>>): string {
+  return [stats.totalTokens !== undefined ? stats.selfReported ? '¹ Cache inclusion not verified.' : '¹ Cache reads excluded.' : '', stats.partialTokens ? 'Partial logs.' : '', stats.selfReported ? 'Includes self-reported totals.' : ''].filter(Boolean).join(' ');
 }
 /** Decorative prompt/branch artwork, not a statistical chart. */
 export function buildArtwork(size: number): string {
