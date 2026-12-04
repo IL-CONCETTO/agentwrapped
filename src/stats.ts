@@ -55,7 +55,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
     const category = s.topicHint && Object.hasOwn(categories, s.topicHint) ? s.topicHint : 'other';
     categories[category]!++;
     for (const [model, n] of Object.entries(s.models)) if (n > 0 && Number.isFinite(n)) { const family = modelFamily(model); modelCounts[family] = (modelCounts[family] ?? 0) + n; }
-    if (!s.selfReported && s.tokensKnown !== false) for (const [raw, tokens] of Object.entries(s.models)) {
+    // Per-model counts can be measured even when the aggregate input/output total is unknown.
+    if (!s.selfReported) for (const [raw, tokens] of Object.entries(s.models)) {
       const name = modelName(raw);
       if (name && tokens > 0 && Number.isFinite(tokens)) namedModels.set(name, (namedModels.get(name) ?? 0) + tokens);
     }

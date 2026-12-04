@@ -9,6 +9,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { aiderParser } from '../src/parsers/aider.js';
+import { importSessions } from '../src/parsers/manual.js';
 
 const session = (models: Record<string, number>, extra: Partial<Session> = {}): Session => ({
   agent: 'Claude Code', id: 'private-session', start: new Date('2026-01-01T12:00:00Z'), end: new Date('2026-01-01T12:10:00Z'), activeMs: 600000,
@@ -47,13 +48,32 @@ test('named rankings use recorded tokens, not session frequency or cache reads',
 test('unmeasured, zero, manual, unknown and out-of-year models are not least-used', () => {
   const stats = computeStats([
     session({ 'claude-sonnet-4-5': 100, 'gpt-5': 0, unknown: 2 }),
-    session({ 'gpt-5-codex': 1 }, { tokensKnown: false }),
+    session({ 'gpt-5-codex': 0 }, { tokensKnown: false }),
     session({ 'gemini-2.5-pro': 1 }, { selfReported: true }),
     session({ 'gpt-4': 1 }, { start: new Date('2025-01-01T12:00:00Z') }),
   ], 2026);
   assert.deepEqual(stats.modelUsage, [{ name: 'claude-sonnet-4-5', tokens: 100 }]);
   assert.deepEqual(modelExtremes(stats.modelUsage).least, []);
   assert.equal(computeStats([session({ 'gpt-5': 0 }, { tokensKnown: false })], 2026).modelUsage, undefined);
+});
+
+test('model-only imports rank positive counts without inventing aggregate totals', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'agentwrapped-import-models-'));
+  try {
+    const file = path.join(root, 'sessions.json');
+    await writeFile(file, JSON.stringify([
+      { agent: 'Generic', start: '2026-01-01', models: { 'gpt-5-codex': 30, 'claude-sonnet-4-5': 70, 'gemini-2.5-pro': 0 } },
+      { agent: 'Generic', start: '2026-01-02', models: { 'gemini-2.5-pro': 1 }, selfReported: true },
+    ]));
+    const sessions = await importSessions(file);
+    assert.equal(sessions[0]!.tokensKnown, false, 'The aggregate input/output total is unknown');
+    const stats = computeStats(sessions, 2026);
+    assert.deepEqual(stats.modelUsage, [{ name: 'claude-sonnet-4-5', tokens: 70 }, { name: 'gpt-5-codex', tokens: 30 }]);
+    assert.equal(stats.totalTokens, undefined);
+    assert.equal(stats.inputTokens, undefined);
+    assert.equal(stats.outputTokens, undefined);
+    assert.equal(stats.partialTokens, true);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
 
 test('provider aliases combine; paths, markup and unknown model identifiers stay private', () => {
