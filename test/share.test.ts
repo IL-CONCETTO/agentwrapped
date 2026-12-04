@@ -13,50 +13,43 @@ import { importSessions } from '../src/parsers/manual.js';
 import { MAX_BODY_BYTES, validPayload } from '../src/schema.js';
 import { publishedPage } from '../worker/pages.js';
 
-test('square streak ink is fully outside the ring and story month has its own footer column', async () => {
+/** Quantization can shift flat colors slightly; only count substantial new text/outline ink. */
+const inkChanged = (a: Buffer, b: Buffer, i: number) => [0, 1, 2].reduce((sum, c) => sum + Math.abs(a[i + c]! - b[i + c]!), 0) > 180;
+
+test('square streak and story month stay in their own footer columns', async () => {
   const stats = computeStats(await importSessions('test/fixtures/demo.json'), 2026, true);
   for (const format of ['square', 'story'] as const) {
     const omitted = format === 'square' ? { ...stats, longestStreak: undefined } : { ...stats, topMonth: undefined };
-    const [withStat, withoutStat] = await Promise.all([renderCard(stats, format), renderCard(omitted, format)]);
-    const width = 1080, height = format === 'square' ? 1080 : 1920;
-    const [actual, baseline] = await Promise.all([withStat, withoutStat].map(png => sharp(png).removeAlpha().raw().toBuffer()));
+    const [actual, baseline] = await Promise.all([renderCard(stats, format), renderCard(omitted, format)].map(async png => sharp(await png).removeAlpha().raw().toBuffer()));
+    const height = format === 'square' ? 1080 : 1920;
+    const [left, top, right, bottom] = format === 'square' ? [850, 771, 1020, 880] : [630, 1610, 1000, 1710];
     let changed = 0;
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 3;
-      // Quantization can change background shades slightly; isolate newly added text ink.
-      if (![0, 1, 2].every(c => actual[i + c]! > baseline[i + c]! + 72)) continue;
+    for (let y = 0; y < height; y++) for (let x = 0; x < 1080; x++) {
+      if (!inkChanged(actual, baseline, (y * 1080 + x) * 3)) continue;
       changed++;
-      if (format === 'square') {
-        // Actual rendered ring: center (255,615), outer radius 274; leave 20px clearance.
-        assert.ok(Math.hypot(x - 255, y - 615) > 294, `streak overlaps ring at ${x},${y}`);
-      } else {
-        assert.ok(x > 600 && y > 1760, `month crowds the brand column at ${x},${y}`);
-      }
+      assert.ok(x >= left! && x < right! && y >= top! && y < bottom!, `${format}: stat escapes its column at ${x},${y}`);
     }
-    assert.ok(changed > 100, `${format}: must measure visible text, not an empty card`);
+    assert.ok(changed > 100, `${format}: stat must remain visible`);
   }
 });
 
-test('one or two story pills stay level and centered over the lower ring arc', async () => {
+test('one or two story badges remain inside the label area, clear of record and footer', async () => {
   const base = computeStats(await importSessions('test/fixtures/demo.json'), 2026, true);
   const baseline = await sharp(await renderCard({ ...base, badges: [] }, 'story')).removeAlpha().raw().toBuffer();
   for (const badges of [['Night owl'], ['Context Switcher', 'Marathoner']]) {
     const pixels = await sharp(await renderCard({ ...base, badges }, 'story')).removeAlpha().raw().toBuffer();
-    const ink: [number, number][] = [];
-    for (let y = 1200; y < 1390; y++) for (let x = 0; x < 1080; x++) {
-      const i = (y * 1080 + x) * 3;
-      if ([0, 1, 2].every(c => pixels[i + c]! > baseline[i + c]! + 72)) ink.push([x, y]);
+    let changed = 0;
+    // Headline variants intentionally depend on badges; isolate the lower sleeve artwork.
+    for (let y = 950; y < 1310; y++) for (let x = 0; x < 1080; x++) {
+      if (!inkChanged(pixels, baseline, (y * 1080 + x) * 3)) continue;
+      changed++;
+      assert.ok(x >= 84 && x < 650 && y >= 1035 && y < 1190, `Badge overlaps record or footer at ${x},${y}`);
     }
-    assert.ok(ink.length > 100);
-    const left = Math.min(...ink.map(([x]) => x)), right = Math.max(...ink.map(([x]) => x));
-    assert.ok(Math.abs((left + right) / 2 - 540) <= 2, `${badges}: pills are not centered on the ring`);
-    assert.ok(ink.every(([, y]) => y >= 1300 && y < 1375), 'pills must straddle the lower arc, clear of the punchline');
-    const top = (fraction: number) => Math.min(...ink.filter(([x]) => Math.abs(x - (left + (right - left) * fraction)) < 2).map(([, y]) => y));
-    assert.ok(Math.abs(top(.25) - top(.75)) <= 1, 'pill outlines must be level, not tilted');
+    assert.ok(changed > 100, 'Badges must remain visible');
   }
 });
 
-test('all three full-resolution formats fit four/five-digit hours, long projects and the publish budget', async () => {
+test('all full-resolution formats fit four/five-digit hours, long projects and the publish budget', async () => {
   const base = computeStats(await importSessions('test/fixtures/demo.json'), 2026, true);
   for (const estimatedHours of [1234.6, 12345.6]) {
     const stats = { ...base, estimatedHours, topMonth: 'September', topProjects: [{ name: 'W'.repeat(60), sessions: 243 }], badges: ['Context Switcher', 'Marathoner'], wildCard: 'You and Claude spent 425.2 estimated hours together. It got serious.' };
@@ -68,28 +61,27 @@ test('all three full-resolution formats fit four/five-digit hours, long projects
       const meta = await sharp(cards[size]).metadata();
       assert.deepEqual([meta.width, meta.height], [width, height]);
       const pixels = await sharp(cards[size]).removeAlpha().raw().toBuffer();
-      let green = 0;
-      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 3, r = pixels[i]!, g = pixels[i + 1]!, b = pixels[i + 2]!;
-        if (r > 170 && g > 210 && b > 100 && g > r * 1.05 && r > b * 1.1) {
-          green++;
-          assert.ok(x > 7 && x < width - 8 && y > 7 && y < height - 8, `${size}: hero clips at ${x},${y}`);
+      // The cream hero must fit wholly within the orange sleeve, including a five-digit value.
+      const [left, top, right, bottom] = size === 'wide' ? [24, 270, 988, 625] : size === 'square' ? [24, 285, 1056, 643] : [32, 427, 1048, 855];
+      let heroInk = 0;
+      for (let y = top!; y < bottom!; y++) for (let x = left!; x < right!; x++) {
+        const i = (y * width + x) * 3;
+        if (pixels[i]! > 210 && pixels[i + 1]! > 200 && pixels[i + 2]! > 180) {
+          heroInk++;
+          assert.ok(x > left! + 8 && x < right! - 8 && y > top! && y < bottom! - 2, `${size}: hero clips at ${x},${y}`);
         }
-        // Intentional off-edge ring is allowed; no project/footer text may bleed right or bottom.
-        if (x >= width - 8 || y >= height - 8) assert.ok(Math.min(r, g, b) < 180, `${size}: bright text overflows at ${x},${y}`);
       }
-      assert.ok(green > 10000, `${size}: hero must remain visible`);
-      // Measure new anthem ink against an otherwise identical card, not just its outer edges.
+      assert.ok(heroInk > 10000, `${size}: hero must remain visible`);
+      // Isolate anthem pixels: no project text may spill into the IL Co brand or neighboring data.
       const withoutAnthem = await sharp(await renderCard({ ...stats, topProjects: undefined }, size)).removeAlpha().raw().toBuffer();
-      const [left, top, right, bottom] = size === 'wide' ? [825, 790, 1290, 860] : size === 'square' ? [598, 966, 998, 1035] : [80, 1660, 1000, 1740];
+      const [ax, ay, ar, ab] = size === 'wide' ? [1032, 610, 1512, 700] : size === 'square' ? [60, 963, 775, 1040] : [80, 1615, 600, 1705];
       let anthemInk = 0;
       for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 3;
-        if (![0, 1, 2].every(c => pixels[i + c]! > withoutAnthem[i + c]! + 72)) continue;
+        if (!inkChanged(pixels, withoutAnthem, (y * width + x) * 3)) continue;
         anthemInk++;
-        assert.ok(x >= left! && x < right! && y >= top! && y < bottom!, `${size}: anthem bleeds into footer/brand at ${x},${y}`);
+        assert.ok(x >= ax! && x < ar! && y >= ay! && y < ab!, `${size}: anthem escapes its slot at ${x},${y}`);
       }
-      assert.ok(anthemInk > 100, `${size}: anthem must be visible and width-clamped`);
+      assert.ok(anthemInk > 100, `${size}: anthem must remain visible and width-clamped`);
     }
   }
 });

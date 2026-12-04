@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { SERIF_FONT } from '../worker/font.js';
 import { runInNewContext } from 'node:vm';
 import { Resvg } from '@resvg/resvg-js';
-import { modelRing } from '../src/design.js';
+import { modelRing, RECORD_PALETTE } from '../src/design.js';
 import { publishedPage, landingPage } from '../worker/pages.js';
 import { computeStats } from '../src/stats.js';
 import { importSessions } from '../src/parsers/manual.js';
@@ -13,6 +13,15 @@ test('inline web font is the bundled WOFF2 without any prefix or corruption', as
   const font = Buffer.from(SERIF_FONT, 'base64');
   assert.equal(font.subarray(0, 4).toString(), 'wOF2');
   assert.deepEqual(font, await readFile('assets/InstrumentSerif-Latin.woff2'));
+});
+test('record palette keeps small sleeve labels and large hero numbers legible', () => {
+  const luminance = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i]!, 0);
+  const contrast = (a: string, b: string) => (Math.max(luminance(a), luminance(b)) + .05) / (Math.min(luminance(a), luminance(b)) + .05);
+  assert.ok(contrast(RECORD_PALETTE.paper, RECORD_PALETTE.orange) >= 3, 'Large hero type');
+  assert.ok(contrast(RECORD_PALETTE.ink, RECORD_PALETTE.orange) >= 4.5, 'Small sleeve labels');
+  assert.ok(contrast(RECORD_PALETTE.ink, RECORD_PALETTE.paper) >= 4.5, 'Body copy');
 });
 test('rasterized model ring actually dedicates 58.6% of its circumference to Claude', () => {
   const rendered = new Resvg(modelRing([{ name: 'Claude', percent: 58.6, count: 586 }, { name: 'GPT', percent: 30, count: 300 }, { name: 'Gemini', percent: 11.4, count: 114 }], 400)).render();
