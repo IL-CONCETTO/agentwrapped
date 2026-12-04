@@ -71,7 +71,7 @@ Project names are left out of the card, stats JSON, and publish unless you pass 
 
 ## Publishing and privacy
 
-No public service is configured. Set `AGENTWRAPPED_URL=https://your-worker.workers.dev` after deploying your own included Worker, or change `PUBLISH_URL` in `src/publish.ts`. HTTPS is required except for localhost development.
+Confirmed publishes use the hosted service at <https://agentwrapped-cli.work-ilconcetto.workers.dev>. No configuration is needed. To self-host, deploy the included Worker and set `AGENTWRAPPED_URL=https://your-worker.workers.dev` to override the default. HTTPS is required except for localhost development. Rendering local cards never contacts the service.
 
 Before the confirmation question I show the exact stats JSON. A publish sends only those stats and all three displayed PNGs, with this shape (PNGs shortened here):
 
@@ -135,16 +135,16 @@ node scripts/check-worker.mjs
 AGENTWRAPPED_URL=http://127.0.0.1:8787 node dist/cli.js --import test/fixtures/demo.json
 ```
 
-I have **not deployed** the Worker. To deploy it yourself with a Cloudflare account and the free Workers/KV plans:
+The hosted Worker uses the `agentwrapped-shares` KV namespace. To deploy your own copy with a Cloudflare account and the free Workers/KV plans:
 
 ```sh
 npx wrangler login
-npx wrangler kv namespace create WRAPPED --config worker/wrangler.toml
-# Put the returned namespace id into worker/wrangler.toml, replacing the placeholder.
+npx wrangler kv namespace create agentwrapped-shares --config worker/wrangler.toml
+# Replace the checked-in production namespace id in worker/wrangler.toml with your own id.
 npx wrangler deploy --config worker/wrangler.toml
 ```
 
-Check Cloudflare's current free-plan limits for your use. No secrets or real namespace IDs are included. Worker observability is disabled in the supplied config.
+Check Cloudflare's current free-plan limits for your use. Namespace IDs are public identifiers, not credentials; no secrets are included. Worker observability is disabled in the supplied config.
 
 ## Add a parser
 
@@ -163,7 +163,7 @@ npm pack --dry-run
 
 The unit suite covers parsers, stats, schema, source-network restrictions, non-TTY consent, the rasterized 58.6% ring, inline-font integrity, animation counter bounds, and Worker publish/delete. The consent script exercises a real pseudo-terminal against a local capture server. `files` permits only `dist` and `assets`; npm also includes its standard package metadata, README, and license. Test fixtures, Worker source, and screenshots do not ship in the tarball.
 
-Live unfurls on Slack/iMessage and a deployed Worker remain unverified. The CLI has also run against real Claude Code, Codex CLI, and OpenCode logs on Windows. Do not confuse the fake screenshot above with real usage.
+The hosted Worker's landing page, publish, share page, three PNG routes, OG tags, and token-protected deletion have been verified live with synthetic stats. Actual Slack/iMessage unfurls remain unverified. The CLI has also run against real Claude Code, Codex CLI, and OpenCode logs on Windows. Do not confuse the fake screenshot above with real usage.
 
 ## License
 

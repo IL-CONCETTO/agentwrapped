@@ -2,8 +2,8 @@ import type { Stats } from './types.js';
 import { MAX_BODY_BYTES, validPayload } from './schema.js';
 import type { RenderedCards } from './card.js';
 
-/** No default service exists yet. Set this after deploying the included Worker. */
-export const PUBLISH_URL = '';
+/** Hosted share service; AGENTWRAPPED_URL overrides this for self-hosting. */
+export const PUBLISH_URL = 'https://agentwrapped-cli.work-ilconcetto.workers.dev';
 export interface PublishResult { url: string; deleteToken: string }
 export function endpoint(): string {
   const raw = process.env.AGENTWRAPPED_URL ?? PUBLISH_URL;
