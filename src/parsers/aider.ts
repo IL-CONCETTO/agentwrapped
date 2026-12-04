@@ -30,7 +30,7 @@ export function aiderParser(roots = aiderRoots(), cwd = process.cwd()): Parser {
     async detect() { cached = await files(); return cached.length > 0; },
     async *parse({ year }) {
       for (const file of cached ?? await files()) {
-        let s: Session | undefined, model: string | undefined;
+        let s: Session | undefined, model: string | undefined, ambiguousModels = false;
         for await (const line of lines(file, diag)) {
           const start = /^# aider chat started at (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)/.exec(line);
           if (start) {
@@ -38,16 +38,24 @@ export function aiderParser(roots = aiderRoots(), cwd = process.cwd()): Parser {
             const ts = date(start[1]!.replace(' ', 'T'));
             s = ts?.getFullYear() === year ? newSession('Aider', `${file}:${start[1]}`, ts) : undefined;
             model = undefined;
+            ambiguousModels = false;
             if (s) { setProject(s, path.dirname(file)); s.events = undefined; }
           } else if (s) {
-            if (line.startsWith('#### ')) { s.promptCount++; s.topicHint ??= categorize(line.slice(5)); if (model) s.models[model] ??= 0; }
+            if (line.startsWith('#### ')) { s.promptCount++; s.topicHint ??= categorize(line.slice(5)); if (model && !ambiguousModels) s.models[model] ??= 0; }
             const m = /^> (?:Main model|Model): (\S+)(?: with (\S+) edit format(?:, .*)?)?\s*$/.exec(line);
             if (m) model = m[1]!.trim();
+            if (m?.[2] === 'architect' || line.startsWith('> Editor model:')) {
+              // Architect and editor calls share unlabeled token reports, including in verbose logs.
+              // Preserve session totals, but never guess a per-model allocation for this session.
+              ambiguousModels = true;
+              s.models = { unknown: s.inputTokens + s.outputTokens };
+            }
             const tokens = /^> Tokens: ([\d.,]+k?) sent, ([\d.,]+k?) received\./i.exec(line);
             if (tokens) {
               const input = parseTokenNumber(tokens[1]!), output = parseTokenNumber(tokens[2]!);
               s.inputTokens += input; s.outputTokens += output; s.tokensKnown = true;
-              if (model) s.models[model] = (s.models[model] ?? 0) + input + output;
+              const tokenModel = ambiguousModels ? 'unknown' : model;
+              if (tokenModel) s.models[tokenModel] = (s.models[tokenModel] ?? 0) + input + output;
             }
           }
         }

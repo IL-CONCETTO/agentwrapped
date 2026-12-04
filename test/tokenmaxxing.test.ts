@@ -36,6 +36,26 @@ test('Aider edit-format and Main model announcements preserve measured picks', a
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+test('Aider architect/editor histories keep totals without guessing model allocation', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'agentwrapped-aider-architect-'));
+  try {
+    await writeFile(path.join(root, '.aider.chat.history.md'), [
+      '# aider chat started at 2026-01-01 12:00:00',
+      '> Main model: claude-sonnet-4-5 with architect edit format',
+      '> Editor model: gpt-5-codex with diff edit format',
+      '#### fix a bug', '> Tokens: 1.0k sent, 100 received.',
+      '#### generated editing instructions', '> Tokens: 2.0k sent, 100 received.',
+    ].join('\n'));
+    const sessions: Session[] = [];
+    for await (const s of aiderParser([], root).parse({ year: 2026 })) sessions.push(s);
+    assert.deepEqual(sessions[0]!.models, { unknown: 3200 });
+    const stats = computeStats(sessions, 2026);
+    assert.equal(stats.totalTokens, 3200);
+    assert.equal(stats.modelUsage, undefined);
+    assert.deepEqual(stats.modelSplit, [{ name: 'Other', count: 3200, percent: 100 }]);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test('named rankings use recorded tokens, not session frequency or cache reads', () => {
   const stats = computeStats([session({ 'claude-sonnet-4-5': 100 }), session({ 'claude-sonnet-4-5': 100 }), session({ 'gpt-5-codex': 5000 }, { inputTokens: 4000, outputTokens: 1000 })], 2026);
   assert.equal(stats.totalTokens, 5200);
