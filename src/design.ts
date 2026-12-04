@@ -1,5 +1,6 @@
 import type { Split, Stats } from './types.js';
 export const PALETTE = ['#AA8BFF', '#F0EEE6', '#777380', '#45404F'];
+export const BUILD_PALETTE = { paper: '#eeeadd', ink: '#171c16', orange: '#e94e2d', acid: '#d5e963' } as const;
 export const HEADLINES: Record<string, [string, string][]> = {
   'Night owl': [['You built', 'past midnight.'], ['Your nights', 'had a side project.'], ['After dark,', 'you kept building.']],
   'Weekend warrior': [['Your weekends', 'had a side project.'], ['Weekends were', 'for building.'], ['Your days off', 'had other plans.']],
@@ -20,6 +21,14 @@ export function headlineLines(persona?: string, stats?: Stats): [string, string]
   return variants[stats ? hash % variants.length : 0]!;
 }
 export const heroNumber = (n: number): string => Math.round(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+export const plural = (n: number, word: string): string => n === 1 ? word : `${word}${word === word.toUpperCase() ? 'S' : 's'}`;
+export function cardDisclosure(stats: Pick<Stats, 'totalTokens' | 'selfReported'>): string {
+  return [stats.totalTokens !== undefined ? stats.selfReported ? '¹ Cache inclusion not verified.' : '¹ Cache reads excluded.' : '', stats.selfReported ? 'Includes self-reported totals.' : ''].filter(Boolean).join(' ');
+}
+/** Decorative prompt/branch artwork, not a statistical chart. */
+export function buildArtwork(size: number): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 400 400"><path d="M42 0H340L400 60V340L340 400H60L0 340V42Z" fill="${BUILD_PALETTE.ink}"/><path d="m72 100 90 90-90 90" fill="none" stroke="${BUILD_PALETTE.paper}" stroke-width="26"/><path d="M210 272h115v27H210Z" fill="${BUILD_PALETTE.acid}"/><path d="M275 34v65h65" fill="none" stroke="${BUILD_PALETTE.acid}" stroke-width="17"/><path d="M214 137h111m-111 29h69" stroke="${BUILD_PALETTE.paper}" stroke-width="8" opacity=".3"/><path d="M28 320h52v52" fill="none" stroke="${BUILD_PALETTE.orange}" stroke-width="13"/><path d="M311 325v45m-23-23h46" stroke="${BUILD_PALETTE.acid}" stroke-width="9"/></svg>`;
+}
 export function headline(persona?: string): string {
   return headlineLines(persona).join(' ');
 }

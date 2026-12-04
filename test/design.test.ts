@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { SERIF_FONT } from '../worker/font.js';
 import { runInNewContext } from 'node:vm';
 import { Resvg } from '@resvg/resvg-js';
-import { modelRing } from '../src/design.js';
+import { cardDisclosure, modelRing, BUILD_PALETTE } from '../src/design.js';
+import { AGENT_LOGOS, agentLogo } from '../src/agent-logos.js';
 import { publishedPage, landingPage } from '../worker/pages.js';
 import { computeStats } from '../src/stats.js';
 import { importSessions } from '../src/parsers/manual.js';
@@ -13,6 +14,31 @@ test('inline web font is the bundled WOFF2 without any prefix or corruption', as
   const font = Buffer.from(SERIF_FONT, 'base64');
   assert.equal(font.subarray(0, 4).toString(), 'wOF2');
   assert.deepEqual(font, await readFile('assets/InstrumentSerif-Latin.woff2'));
+});
+test('card disclosures distinguish parsed and self-reported token totals', () => {
+  assert.equal(cardDisclosure({ totalTokens: 500, selfReported: false }), '¹ Cache reads excluded.');
+  assert.equal(cardDisclosure({ totalTokens: 500, selfReported: true }), '¹ Cache inclusion not verified. Includes self-reported totals.');
+  assert.equal(cardDisclosure({ selfReported: true }), 'Includes self-reported totals.');
+  assert.equal(cardDisclosure({ selfReported: false }), '');
+});
+test('all agent marks are local, renderable and map only to their actual sources', () => {
+  assert.equal(agentLogo('Codex (manual)'), AGENT_LOGOS.Codex);
+  assert.equal(agentLogo('Codex CLI'), AGENT_LOGOS.Codex);
+  assert.equal(agentLogo('unknown agent'), undefined);
+  for (const [name, svg] of Object.entries(AGENT_LOGOS)) {
+    assert.doesNotMatch(svg, /<script|<foreignObject|url\(|(?:href|src)=/);
+    const pixels = new Resvg(svg, { fitTo: { mode: 'width', value: 64 }, font: { loadSystemFonts: false } }).render().pixels;
+    assert.ok(pixels.some((v, i) => i % 4 === 3 && v > 128), `${name} must not be blank`);
+  }
+});
+test('build palette keeps small sleeve labels and large hero numbers legible', () => {
+  const luminance = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i]!, 0);
+  const contrast = (a: string, b: string) => (Math.max(luminance(a), luminance(b)) + .05) / (Math.min(luminance(a), luminance(b)) + .05);
+  assert.ok(contrast(BUILD_PALETTE.paper, BUILD_PALETTE.orange) >= 3, 'Large hero type');
+  assert.ok(contrast(BUILD_PALETTE.ink, BUILD_PALETTE.orange) >= 4.5, 'Small sleeve labels');
+  assert.ok(contrast(BUILD_PALETTE.ink, BUILD_PALETTE.paper) >= 4.5, 'Body copy');
 });
 test('rasterized model ring actually dedicates 58.6% of its circumference to Claude', () => {
   const rendered = new Resvg(modelRing([{ name: 'Claude', percent: 58.6, count: 586 }, { name: 'GPT', percent: 30, count: 300 }, { name: 'Gemini', percent: 11.4, count: 114 }], 400)).render();
@@ -56,4 +82,12 @@ test('pages keep final stats server-rendered, animations optional, inline assets
   assert.ok(Buffer.byteLength(html) < 60000, `Page is ${Buffer.byteLength(html)} bytes`);
   assert.ok(Buffer.byteLength(await landingPage().text()) < 60000);
   assert.doesNotMatch(html, /<script[^>]+src=|https:\/\/fonts\./);
+});
+test('a one-session report uses singular counts in the hero, streak and tracklist', async () => {
+  const stats = { ...computeStats([], 2026), totalSessions: 1, longestStreak: 1, topProjects: [{ name: 'one-project', sessions: 1 }] };
+  const html = await publishedPage(stats, 'abcdefghij', 'https://wrapped.test').text();
+  assert.match(html, /1 <em>day<\/em>/);
+  assert.match(html, />1 session<\/span>/);
+  assert.match(html, /class="label">SESSION<\/div>/);
+  assert.doesNotMatch(html, /1 sessions|1 <em>days/);
 });

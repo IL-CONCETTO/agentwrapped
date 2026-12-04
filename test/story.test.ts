@@ -91,13 +91,13 @@ test('whole-number hero formatting does not change precise JSON; published secti
   assert.match(html, /data-number="446"><span class="final">446<\/span>/);
   assert.equal(stats.estimatedHours, 445.6);
   assert.match(JSON.stringify(stats), /445\.6/);
-  const sections = ['class="composition"', 'id="eras-title"', 'id="projects-title"', 'id="personality-title"', 'class="wildcard"'].map(s => html.indexOf(s));
+  const sections = ['class="composition"', 'id="projects-title"', 'id="genre-title"', 'id="personality-title"', 'id="eras-title"', 'id="models-title"', 'class="wildcard"', 'class="share-system"'].map(s => html.indexOf(s));
   assert.ok(sections.every((n, i) => n >= 0 && (!i || n > sections[i - 1]!)));
-  assert.match(html, /Genre \/ Bug Hunt/); assert.doesNotMatch(html, /Genre \/ bug fix|more than/);
+  assert.match(html, /id="genre-title"[^>]*>Bug Hunt/); assert.doesNotMatch(html, />bug fix<|more than/);
   assert.ok(Buffer.byteLength(html) < 60000);
   assert.ok(validStats(stats));
   assert.equal(validStats({ ...stats, badges: ['Loyalist', 'Sprinter', 'Marathoner'] }), false);
   assert.equal(validStats({ ...stats, eras: [{ ...stats.eras[0], theme: 'private project' }, stats.eras[1]] }), false);
   const hidden = await publishedPage(base(), 'abcdefghij', 'https://example.test').text();
-  assert.doesNotMatch(hidden, /id="eras-title"|id="projects-title"|id="personality-title"|class="wildcard"|Genre \/|You tried/);
+  assert.doesNotMatch(hidden, /id="eras-title"|id="projects-title"|id="personality-title"|class="wildcard"|id="genre-title"|id="models-title"/);
 });
