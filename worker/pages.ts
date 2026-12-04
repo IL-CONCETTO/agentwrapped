@@ -24,7 +24,7 @@ function html(title: string, content: string, meta = ''): Response {
   const csp = `default-src 'none'; img-src 'self' data:; font-src data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; frame-ancestors 'none'`;
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eeeadd"><title>${escape(title)}</title>${meta}<style>${css}</style></head><body><main><div class="story"><nav aria-label="Main"><a href="/" aria-label="${APP_NAME} home">agentwrapped<span class="wordmark-dot" aria-hidden="true">_</span></a><div class="nav-note"><span>Your year, decoded</span><span>Local first. Always.</span></div></nav>${content}${footer}</div></main><script nonce="${nonce}">${script}${beatsScript}${shareScript}</script></body></html>`, { headers: { ...securityHeaders, 'content-security-policy': csp, 'content-type': 'text/html; charset=utf-8' } });
 }
-const logoChip = (name: string) => `<span class="agent-chip"><span class="agent-icon${/^aider(?: \(manual\))?$/i.test(name) ? ' agent-icon-dark' : ''}" aria-hidden="true">${agentLogo(name) ?? ''}</span><span>${escape(name)}${name === 'Cursor' ? ' <small>(import)</small>' : ''}</span></span>`;
+const logoChip = (name: string) => `<span class="agent-chip"><span class="agent-icon${/^aider(?: \(manual\))?$/i.test(name) ? ' agent-icon-dark' : ''}" aria-hidden="true">${agentLogo(name) ?? ''}</span><span>${escape(name)}</span></span>`;
 const modelMark = (family: string) => {
   const logo = modelLogo(family);
   return logo ? `<span class="model-icon" aria-hidden="true">${logo}</span>` : '';
