@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { agentLogo } from '../src/agent-logos.js';
-import { CLINE_FAMILY, clineParser, clineRoots } from '../src/parsers/cline.js';
+import { CLINE_EXTENSION, KILO_EXTENSION, clineParser, clineRoots, clineSessionRoots, kiloParser, kiloRoots } from '../src/parsers/cline.js';
+import { opencodeParser } from '../src/parsers/opencode.js';
 import { copilotParser } from '../src/parsers/copilot.js';
 import { cursorDatabases, cursorParser } from '../src/parsers/cursor.js';
 import { registry } from '../src/parsers/index.js';
@@ -82,12 +83,65 @@ test('Cline family: prompts, finished requests only, duplicate task ids and edit
   assert.deepEqual(s.models, { 'claude-sonnet-4': 150 });
   assert.equal(s.timeKnown, true);
 
-  const mac = clineRoots(CLINE_FAMILY[0].extension, '/Users/x', {}, 'darwin');
+  const mac = clineRoots(CLINE_EXTENSION, '/Users/x', {}, 'darwin');
   assert.ok(mac.includes(path.join('/Users/x', 'Library', 'Application Support', 'Windsurf', 'User', 'globalStorage', 'saoudrizwan.claude-dev', 'tasks')));
   assert.ok(mac.includes(path.join('/Users/x', '.cline', 'data', 'tasks')));
-  const linux = clineRoots(CLINE_FAMILY[2].extension, '/home/x', {}, 'linux');
+  const linux = clineRoots(KILO_EXTENSION, '/home/x', {}, 'linux');
   assert.ok(linux.includes(path.join('/home/x', '.config', 'Cursor', 'User', 'globalStorage', 'kilocode.kilo-code', 'tasks')));
   assert.ok(!linux.some(p => p.includes('.cline')));
+}));
+
+test('Roo Code and Kilo Code open a task with a text row; later text rows are not prompts', () => temp(async root => {
+  const t = Date.UTC(2026, 4, 5, 12);
+  await put(root, 'task-1/ui_messages.json', [{ ts: t, type: 'say', say: 'text', text: 'add a login page' }, { ts: t + 1000, type: 'say', say: 'text', text: 'Sure, starting.' }]);
+  const sessions = await all(clineParser('Roo Code', [root]));
+  assert.equal(sessions[0]!.promptCount, 1);
+}));
+
+test('Cline CLI sessions: typed turns, tool results, cache split and sub-agent files', () => temp(async root => {
+  const t = Date.UTC(2026, 6, 1, 8), sessions = path.join(root, 'sessions');
+  const transcript = { messages: [
+    { role: 'user', ts: t, content: [{ type: 'text', text: 'fix the build' }] },
+    { role: 'assistant', ts: t + 1000, modelInfo: { id: 'claude-sonnet-4-5', provider: 'anthropic' }, metrics: { inputTokens: 1000, outputTokens: 50, cacheReadTokens: 600, cacheWriteTokens: 100 } },
+    { role: 'user', ts: t + 2000, content: [{ type: 'tool_result', content: 'ok' }] },
+    { role: 'assistant', timestamp: new Date(t + 3000).toISOString(), modelInfo: { id: 'unknown' }, content: 'still streaming' },
+    { role: 'user', ts: t + 4000, content: 'thanks' },
+    { role: 'system', ts: t + 5000 },
+  ] };
+  await put(sessions, 'cli-a/cli-a.messages.json', transcript);
+  await put(sessions, 'cli-a/helper.messages.json', transcript);
+  await put(sessions, 'cli-b/cli-b.messages.json', '{broken');
+  const parser = clineParser('Cline', [], [sessions]);
+  assert.equal(await parser.detect(), true);
+  const found = await all(parser);
+  assert.equal(found.length, 1);
+  const s = found[0]!;
+  assert.equal(s.promptCount, 2);
+  assert.deepEqual([s.inputTokens, s.outputTokens, s.cacheReadTokens], [400, 50, 600]);
+  assert.deepEqual(s.models, { 'claude-sonnet-4-5': 450 });
+  assert.equal(parser.diagnostics!.unreadableFiles, 1);
+  assert.deepEqual(clineSessionRoots('/home/x', {}), [path.join('/home/x', '.cline', 'data', 'sessions'), path.join('/home/x', '.cline', 'sessions')]);
+}));
+
+test('Kilo Code: legacy task files and the kilo.db store count as one agent', () => temp(async root => {
+  const t = Date.UTC(2026, 7, 1, 8), data = path.join(root, 'kilo'), tasks = path.join(root, 'tasks');
+  await put(tasks, 'task-1/ui_messages.json', [{ ts: t, type: 'say', say: 'text', text: 'legacy task' }]);
+  await mkdir(data, { recursive: true });
+  const db = new Database(path.join(data, 'kilo.db'));
+  db.exec('CREATE TABLE session (id TEXT PRIMARY KEY, parent_id TEXT, directory TEXT, time_created INTEGER); CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, data TEXT); CREATE TABLE part (id TEXT PRIMARY KEY, message_id TEXT, data TEXT)');
+  db.prepare('INSERT INTO session VALUES (?, NULL, ?, ?)').run('ses_1', '/home/fixture/app', t);
+  const message = db.prepare('INSERT INTO message VALUES (?, ?, ?, ?)');
+  message.run('msg_1', 'ses_1', t, JSON.stringify({ role: 'user', time: { created: t } }));
+  db.prepare('INSERT INTO part VALUES (?, ?, ?)').run('prt_1', 'msg_1', JSON.stringify({ type: 'text', text: 'add tests' }));
+  message.run('msg_2', 'ses_1', t + 1000, JSON.stringify({ role: 'assistant', modelID: 'gpt-5', time: { created: t + 1000 }, tokens: { input: 200, output: 30, cache: { read: 70, write: 0 } } }));
+  db.close();
+  const parser = kiloParser(clineParser('Kilo Code', [tasks]), opencodeParser(data, undefined, { name: 'Kilo Code', database: 'kilo' }));
+  assert.equal(await parser.detect(), true);
+  const found = (await all(parser)).sort((a, b) => a.id.localeCompare(b.id));
+  assert.deepEqual(found.map(s => [s.agent, s.id, s.promptCount]), [['Kilo Code', 'ses_1', 1], ['Kilo Code', 'task-1', 1]]);
+  assert.deepEqual([found[0]!.inputTokens, found[0]!.outputTokens, found[0]!.cacheReadTokens], [200, 30, 70]);
+  assert.deepEqual(kiloRoots('/home/x', {}), [path.join('/home/x', '.local', 'share', 'kilo')]);
+  assert.deepEqual(await all(opencodeParser(data)), []);
 }));
 
 test('Cursor: chats from the state database, inline and per-bubble layouts, zero counters stay unknown', () => temp(async root => {

@@ -17,13 +17,15 @@ const userText = (parts: any[]): string | undefined => {
 };
 
 /** Read-only SQLite v1/v2 plus pre-SQLite storage/{session,message,part} JSON. */
-export function opencodeParser(roots: string | string[] = opencodeRoots(), override = process.env.OPENCODE_DB): Parser {
+/** `fork` reads a tool that kept OpenCode's storage under its own name, such as Kilo's `kilo.db`. */
+export function opencodeParser(roots: string | string[] = opencodeRoots(), override = process.env.OPENCODE_DB, fork?: { name: string; database: string }): Parser {
+  const name = fork?.name ?? 'OpenCode', database = fork ? new RegExp(`^${fork.database}(?:-[\\w.-]+)?\\.db$`) : /^opencode(?:-[\w.-]+)?\.db$/, primary = `${fork?.database ?? 'opencode'}.db`;
   const dirs = typeof roots === 'string' ? [roots] : roots, diag = diagnostics();
   const databases = async () => {
     if (override) return override === ':memory:' ? [] : [path.resolve(dirs[0]!, override)].filter(Boolean);
     const found: string[] = [];
-    for (const root of dirs) for await (const file of walk(root, n => /^opencode(?:-[\w.-]+)?\.db$/.test(n), 0)) found.push(file);
-    return found.sort((a, b) => Number(path.basename(b) === 'opencode.db') - Number(path.basename(a) === 'opencode.db') || a.localeCompare(b));
+    for (const root of dirs) for await (const file of walk(root, n => database.test(n), 0)) found.push(file);
+    return found.sort((a, b) => Number(path.basename(b) === primary) - Number(path.basename(a) === primary) || a.localeCompare(b));
   };
   const message = (s: Session, row: any, year: number, text?: string) => {
     const role = row.role ?? row.type;
@@ -51,7 +53,7 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
     diag.skippedLines++;
   };
   return {
-    name: 'OpenCode', diagnostics: diag,
+    name, diagnostics: diag,
     async detect() { return (await Promise.all(dirs.map(root => exists(path.join(root, 'storage', 'session'))))).some(Boolean) || (await Promise.all((await databases()).map(exists))).some(Boolean); },
     async *parse({ year }) {
       const seen = new Set<string>();
@@ -73,7 +75,7 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
               seen.add(meta.id);
               const start = milliseconds(meta.time_created);
               if (!start || meta.parent_id) continue;
-              const s = newSession('OpenCode', meta.id, start); setProject(s, meta.directory);
+              const s = newSession(name, meta.id, start); setProject(s, meta.directory);
               for (const stored of readMessages.iterate(meta.id) as Iterable<any>) {
                 const row = parseData(stored.data); if (!row) continue;
                 row.type ??= stored.type; row.time ??= { created: stored.time_created };
@@ -96,7 +98,7 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
         seen.add(meta.id);
         const start = milliseconds(meta.time?.created);
         if (!start || meta.parentID) continue;
-        const s = newSession('OpenCode', meta.id, start); setProject(s, meta.directory);
+        const s = newSession(name, meta.id, start); setProject(s, meta.directory);
         const rows: any[] = [];
         for await (const messageFile of walk(path.join(root, 'storage', 'message', meta.id), n => n.endsWith('.json'), 0)) {
           const row = await jsonObject(messageFile, diag); if (row && safeID(row.id)) rows.push(row);
