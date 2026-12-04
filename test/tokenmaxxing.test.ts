@@ -23,7 +23,7 @@ test('Aider edit-format and Main model announcements preserve measured picks', a
       '# aider chat started at 2026-01-01 12:00:00',
       '> Model: openai/gpt-5-codex with whole edit format',
       '#### fix a bug', '> Tokens: 1.0k sent, 100 received.',
-      '> Main model: anthropic/claude-sonnet-4-5 with diff edit format',
+      '> Main model: anthropic/claude-sonnet-4-5 with diff edit format, 1024 think tokens, reasoning high, prompt cache, infinite output',
       '#### add tests', '> Tokens: 2.0k sent, 100 received.',
       '> Main model: gemini-2.5-pro with whole edit format',
     ].join('\n'));
