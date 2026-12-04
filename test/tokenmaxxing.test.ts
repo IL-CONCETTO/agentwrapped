@@ -137,3 +137,23 @@ test('tokenmaxxing page includes exact breakdown and honest model extrema withou
   assert.ok(validStats(legacy));
   assert.match(await publishedPage(legacy, 'abcdefghij', 'https://example.test').text(), /usage is unavailable/);
 });
+
+test('switching Aider to Architect mode preserves already measured code-mode usage', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'agentwrapped-aider-switch-'));
+  try {
+    await writeFile(path.join(root, '.aider.chat.history.md'), [
+      '# aider chat started at 2026-01-01 12:00:00',
+      '> Main model: gpt-5-codex with diff edit format',
+      '#### fix a bug', '> Tokens: 1.0k sent, 100 received.',
+      '> Main model: claude-sonnet-4-5 with architect edit format',
+      '> Editor model: gpt-5-codex with diff edit format',
+    ].join('\n'));
+    const sessions: Session[] = [];
+    for await (const s of aiderParser([], root).parse({ year: 2026 })) sessions.push(s);
+    assert.deepEqual(sessions[0]!.models, { 'gpt-5-codex': 1100 });
+    const stats = computeStats(sessions, 2026);
+    assert.equal(stats.totalTokens, 1100);
+    assert.deepEqual(stats.modelUsage, [{ name: 'gpt-5-codex', tokens: 1100 }]);
+    assert.equal(stats.modelsTried, 1, 'An unused architect announcement is not a discovery');
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

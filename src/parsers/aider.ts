@@ -48,7 +48,6 @@ export function aiderParser(roots = aiderRoots(), cwd = process.cwd()): Parser {
               // Architect and editor calls share unlabeled token reports, including in verbose logs.
               // Preserve session totals, but never guess a per-model allocation for this session.
               ambiguousModels = true;
-              s.models = { unknown: s.inputTokens + s.outputTokens };
             }
             const tokens = /^> Tokens: ([\d.,]+k?) sent, ([\d.,]+k?) received\./i.exec(line);
             if (tokens) {
