@@ -5,8 +5,8 @@ workers_dev = true
 
 [[kv_namespaces]]
 binding = "WRAPPED"
-# Replace with the id from `npx wrangler kv namespace create WRAPPED` before deployment.
-id = "00000000000000000000000000000000"
+# Production namespace: agentwrapped-shares.
+id = "4ef68ddda9c04a4c88719792fa4625dd"
 
 [observability]
 enabled = false
