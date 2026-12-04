@@ -55,6 +55,16 @@ Optional `events` is an array of timestamp strings or `{ "timestamp": "..." }` o
 
 ## What the numbers mean
 
+### Tokenmaxxing and your model picks
+
+Tokenmaxxing is your recorded input + output token total, not a leaderboard or a percentile. Cache-read tokens stay separate. The CLI and share page show the most- and least-used **named models by recorded non-cache tokens** (for example, `claude-sonnet-4-5`, not just the Claude family). All three cards include the same picks. The page also shows exact input, output and cache-read counts when available.
+
+Only positive, measured usage earns a place in that comparison. A model observed without usage is not a zero-token loser; manual totals, unknown placeholders and unsafe identifiers are not ranked. Ties are explicit. One measured model means no least-used comparison; if all measured models tie, there is no least-used loser. Partial logs remain labeled. Model identifiers are normalized to lowercase and known provider prefixes are removed; paths and arbitrary text are not included. Open models such as DeepSeek and Qwen can rank too; the existing family percentages are unchanged.
+
+Aider Architect-mode histories share unlabeled token reports between the architect and editor. Their session totals and prompted model observations still count, as does any measured code-mode usage before the switch. Ambiguous token allocations stay unknown rather than guessing; those tokens appear under Other and cannot earn a named-model ranking. Model-family logos identify Claude, OpenAI/GPT and Gemini, not which coding client ran them; unsupported families stay text-only.
+
+Named-model rankings are additive stats; older saved shares still work without them. Self-hosters should deploy the updated Worker before running the new CLI, because older Workers reject unknown fields.
+
 - Hours are **estimated**: consecutive event gaps of at most 15 minutes count; longer gaps contribute nothing. Aider history has no per-message timestamps, so Aider hours stay unknown.
 - Claude input is `input_tokens + cache_creation_input_tokens`. Cache reads are reported separately and excluded from headline tokens. Codex and Gemini cached input is excluded too. Gemini output includes recorded thought tokens; overlapping `total`/tool subtotals are not added again. OpenCode adds fresh input plus cache writes, and output plus separately recorded reasoning; session-level cumulative totals are never added on top of message usage. Models are grouped into Claude, GPT, Gemini, and Other; shares use non-cache token counts.
 - Dates, active-day streaks, months, and personas use local time. A session gets one persona vote, not one vote per verbose log line. The busiest day is the day with most sessions. Top month is by active time, then session count.

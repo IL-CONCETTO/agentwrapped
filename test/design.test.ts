@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { Resvg } from '@resvg/resvg-js';
 import { cardDisclosure, modelRing, BUILD_PALETTE } from '../src/design.js';
 import { AGENT_LOGOS, agentLogo } from '../src/agent-logos.js';
+import { modelLogo } from '../src/model-logos.js';
 import { publishedPage, landingPage } from '../worker/pages.js';
 import { computeStats } from '../src/stats.js';
 import { importSessions } from '../src/parsers/manual.js';
@@ -25,7 +26,10 @@ test('all agent marks are local, renderable and map only to their actual sources
   assert.equal(agentLogo('Codex (manual)'), AGENT_LOGOS.Codex);
   assert.equal(agentLogo('Codex CLI'), AGENT_LOGOS.Codex);
   assert.equal(agentLogo('unknown agent'), undefined);
-  for (const [name, svg] of Object.entries(AGENT_LOGOS)) {
+  assert.equal(modelLogo('Other'), undefined);
+  assert.equal(modelLogo('Codex CLI'), undefined, 'Model-family marks must not imply a coding client');
+  const modelMarks = ['Claude', 'GPT', 'Gemini'].map(name => [name, modelLogo(name)!] as const);
+  for (const [name, svg] of [...Object.entries(AGENT_LOGOS), ...modelMarks]) {
     assert.doesNotMatch(svg, /<script|<foreignObject|url\(|(?:href|src)=/);
     const pixels = new Resvg(svg, { fitTo: { mode: 'width', value: 64 }, font: { loadSystemFonts: false } }).render().pixels;
     assert.ok(pixels.some((v, i) => i % 4 === 3 && v > 128), `${name} must not be blank`);
@@ -39,6 +43,15 @@ test('build palette keeps small sleeve labels and large hero numbers legible', (
   assert.ok(contrast(BUILD_PALETTE.paper, BUILD_PALETTE.orange) >= 3, 'Large hero type');
   assert.ok(contrast(BUILD_PALETTE.ink, BUILD_PALETTE.orange) >= 4.5, 'Small sleeve labels');
   assert.ok(contrast(BUILD_PALETTE.ink, BUILD_PALETTE.paper) >= 4.5, 'Body copy');
+});
+test('model-family marks rasterize in the light ink used on dark cards', () => {
+  for (const family of ['Claude', 'GPT', 'Gemini']) {
+    const svg = modelLogo(family)!.replaceAll('currentColor', BUILD_PALETTE.paper);
+    const pixels = new Resvg(svg, { fitTo: { mode: 'width', value: 64 } }).render().pixels;
+    const opaque = pixels.findIndex((value, index) => index % 4 === 3 && value === 255);
+    assert.ok(opaque >= 3, `${family} has a solid visible mark`);
+    assert.deepEqual([...pixels.slice(opaque - 3, opaque)], [238, 234, 221], `${family} must not default to black on dark cards`);
+  }
 });
 test('rasterized model ring actually dedicates 58.6% of its circumference to Claude', () => {
   const rendered = new Resvg(modelRing([{ name: 'Claude', percent: 58.6, count: 586 }, { name: 'GPT', percent: 30, count: 300 }, { name: 'Gemini', percent: 11.4, count: 114 }], 400)).render();
