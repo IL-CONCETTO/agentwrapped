@@ -5,10 +5,34 @@ import { modelExtremes, modelName } from '../src/models.js';
 import { validStats } from '../src/schema.js';
 import { publishedPage } from '../worker/pages.js';
 import type { Session } from '../src/types.js';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { aiderParser } from '../src/parsers/aider.js';
 
 const session = (models: Record<string, number>, extra: Partial<Session> = {}): Session => ({
   agent: 'Claude Code', id: 'private-session', start: new Date('2026-01-01T12:00:00Z'), end: new Date('2026-01-01T12:10:00Z'), activeMs: 600000,
   inputTokens: 90, outputTokens: 10, cacheReadTokens: 9000, models, promptCount: 1, ...extra,
+});
+
+test('Aider edit-format and Main model announcements preserve measured picks', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'agentwrapped-aider-models-'));
+  try {
+    await writeFile(path.join(root, '.aider.chat.history.md'), [
+      '# aider chat started at 2026-01-01 12:00:00',
+      '> Model: openai/gpt-5-codex with whole edit format',
+      '#### fix a bug', '> Tokens: 1.0k sent, 100 received.',
+      '> Main model: anthropic/claude-sonnet-4-5 with diff edit format',
+      '#### add tests', '> Tokens: 2.0k sent, 100 received.',
+      '> Main model: gemini-2.5-pro with whole edit format',
+    ].join('\n'));
+    const sessions: Session[] = [];
+    for await (const s of aiderParser([], root).parse({ year: 2026 })) sessions.push(s);
+    assert.deepEqual(sessions[0]!.models, { 'openai/gpt-5-codex': 1100, 'anthropic/claude-sonnet-4-5': 2100 });
+    const stats = computeStats(sessions, 2026);
+    assert.deepEqual(stats.modelUsage, [{ name: 'claude-sonnet-4-5', tokens: 2100 }, { name: 'gpt-5-codex', tokens: 1100 }]);
+    assert.equal(stats.totalTokens, 3200);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
 
 test('named rankings use recorded tokens, not session frequency or cache reads', () => {

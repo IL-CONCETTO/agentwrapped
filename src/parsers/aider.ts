@@ -41,7 +41,7 @@ export function aiderParser(roots = aiderRoots(), cwd = process.cwd()): Parser {
             if (s) { setProject(s, path.dirname(file)); s.events = undefined; }
           } else if (s) {
             if (line.startsWith('#### ')) { s.promptCount++; s.topicHint ??= categorize(line.slice(5)); if (model) s.models[model] ??= 0; }
-            const m = /^> Model: (.+)/.exec(line);
+            const m = /^> (?:Main model|Model): (\S+)(?: with .+ edit format)?\s*$/.exec(line);
             if (m) model = m[1]!.trim();
             const tokens = /^> Tokens: ([\d.,]+k?) sent, ([\d.,]+k?) received\./i.exec(line);
             if (tokens) {
