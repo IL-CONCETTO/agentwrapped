@@ -86,3 +86,9 @@ export function addEvent(s: Session, d: Date): void {
   s.events!.push({ timestamp: d });
   s.timeKnown = s.events!.length > 1;
 }
+/** Where VS Code-family editors keep per-user data on this platform. */
+export function editorDataRoots(home: string, env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string[] {
+  if (platform === 'darwin') return [path.join(home, 'Library', 'Application Support')];
+  if (platform === 'win32') return [env.APPDATA || path.join(home, 'AppData', 'Roaming')];
+  return [env.XDG_CONFIG_HOME || path.join(home, '.config')];
+}

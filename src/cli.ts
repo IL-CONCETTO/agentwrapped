@@ -20,7 +20,7 @@ Usage: npx ${APP_NAME} [options]
   --import <file.json> Use only imported sessions; do not scan this machine
   --aider-root <dir>   Add an Aider search root (repeatable)
   --manual            Enter self-reported totals for another agent
-  --cursor            Enter self-reported Cursor dashboard totals
+  --cursor            Add self-reported Cursor dashboard totals (chats are read automatically)
   --square            Compatibility option; all three sizes are always written
   --show-projects     Include project basenames in card, JSON, and publish
   --no-publish        Never ask to publish

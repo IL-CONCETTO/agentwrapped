@@ -3,9 +3,12 @@ import { codexParser } from './codex.js';
 import { geminiParser } from './gemini.js';
 import { opencodeParser } from './opencode.js';
 import { aiderParser, aiderRoots } from './aider.js';
+import { copilotParser } from './copilot.js';
+import { clineParsers } from './cline.js';
+import { cursorParser } from './cursor.js';
 import type { Parser, Session } from '../types.js';
 
-export const registry = (extraAiderRoots: string[] = []): Parser[] => [claudeParser(), codexParser(), geminiParser(), opencodeParser(), aiderParser(aiderRoots(extraAiderRoots))];
+export const registry = (extraAiderRoots: string[] = []): Parser[] => [claudeParser(), codexParser(), geminiParser(), opencodeParser(), aiderParser(aiderRoots(extraAiderRoots)), copilotParser(), ...clineParsers(), cursorParser()];
 export async function collect(parsers: Parser[], year: number): Promise<{ sessions: Session[]; found: { name: string; count: number }[]; skippedLines: number; unreadableFiles: number; excludedBackgroundSessions: number }> {
   const sessions: Session[] = [], found: { name: string; count: number }[] = [];
   let skippedLines = 0, unreadableFiles = 0, excludedBackgroundSessions = 0;

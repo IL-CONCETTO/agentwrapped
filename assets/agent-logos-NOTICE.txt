@@ -6,6 +6,10 @@ Codex: https://unpkg.com/@lobehub/icons-static-svg@1.102.0/icons/codex.svg
 Gemini CLI: https://raw.githubusercontent.com/simple-icons/simple-icons/16.35.0/icons/googlegemini.svg
 OpenCode: https://raw.githubusercontent.com/simple-icons/simple-icons/16.35.0/icons/opencode.svg
 Cursor: https://raw.githubusercontent.com/simple-icons/simple-icons/16.35.0/icons/cursor.svg
+Copilot CLI: https://raw.githubusercontent.com/simple-icons/simple-icons/16.35.0/icons/githubcopilot.svg
+Cline: https://raw.githubusercontent.com/simple-icons/simple-icons/16.35.0/icons/cline.svg
+Roo Code: https://unpkg.com/@lobehub/icons-static-svg@1.102.0/icons/roocode.svg
+Kilo Code: https://unpkg.com/@lobehub/icons-static-svg@1.102.0/icons/kilocode.svg
 
 Claude Code, Gemini, OpenCode and Cursor: Simple Icons 16.35.0, CC0-1.0.
 https://creativecommons.org/publicdomain/zero/1.0/
