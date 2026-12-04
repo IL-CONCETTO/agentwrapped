@@ -19,9 +19,10 @@ const label = (text: string, x: number, y: number, style: Style = {}) => at(x, y
 const singleLine = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 function buildMark(x: number, y: number, size: number, agent?: string): any {
   const logo = agent ? agentLogo(agent) : undefined;
+  const darkLogo = /^aider(?: \(manual\))?$/i.test(agent ?? '');
   const image = (svg: string, width: number, height: number) => ({ type: 'img', props: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, width, height } });
   return at(x, y, { width: size, height: size }, image(buildArtwork(size), size, size),
-    logo ? at(size * .53, size * .46, { width: size * .57, height: size * .43, backgroundColor: PAPER, border: `2px solid ${INK}`, alignItems: 'center', justifyContent: 'center', transform: 'rotate(-8deg)' }, image(logo, size * .4, size * .3)) : undefined);
+    logo ? at(size * .53, size * .46, { width: size * .57, height: size * .43, backgroundColor: darkLogo ? INK : PAPER, border: `2px solid ${darkLogo ? PAPER : INK}`, alignItems: 'center', justifyContent: 'center', transform: 'rotate(-8deg)' }, image(logo, size * .4, size * .3)) : undefined);
 }
 function stat(value: string, name: string, x: number, y: number, width: number, size = 46, labelSize = 16): any {
   return at(x, y, { width, flexDirection: 'column' },

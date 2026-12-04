@@ -9,7 +9,7 @@ export const AGENT_LOGOS: Record<string, string> = {
 };
 export const SUPPORTED_AGENTS = Object.keys(AGENT_LOGOS);
 export function agentLogo(name: string): string | undefined {
-  const normalized = name.replace(/ \(manual\)$/, '').toLowerCase();
-  const key = SUPPORTED_AGENTS.find(agent => agent.toLowerCase() === normalized);
+  const normalized = name.replace(/ \(manual\)$/, '').trim().toLowerCase();
+  const key = SUPPORTED_AGENTS.find(agent => agent.toLowerCase() === normalized) ?? (normalized === 'codex cli' ? 'Codex' : undefined);
   return key ? AGENT_LOGOS[key] : undefined;
 }

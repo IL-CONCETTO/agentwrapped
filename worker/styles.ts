@@ -62,6 +62,7 @@ em,.serif{font-family:Instrument,Georgia,serif;font-weight:400;letter-spacing:-.
 .agent-chip{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font:12px/1.3 Arial,Helvetica,sans-serif;text-transform:none;letter-spacing:0}
 .agent-chip small{font-size:10px;opacity:.7}
 .agent-icon{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;background:var(--paper);border:1px solid var(--line);padding:6px;flex-shrink:0}
+.agent-icon-dark{background:var(--ink);border-color:var(--ink)}
 .agent-icon svg{width:100%;height:100%;display:block}
 .manual-import{font-size:10px}
 .toolkit{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0;border-bottom:1px solid var(--line)}
@@ -94,6 +95,8 @@ em,.serif{font-family:Instrument,Georgia,serif;font-weight:400;letter-spacing:-.
 .number{position:relative;width:max-content;max-width:100%;font-size:clamp(160px,22vw,340px);letter-spacing:-.095em;line-height:1.02;font-weight:800;color:var(--paper);white-space:nowrap}
 .number.long{font-size:clamp(90px,16vw,248px)}
 .hero .label{font-size:12px;margin:12px 0 0 10px}
+.cover-top{position:relative;z-index:2;align-items:center}
+.cover-top>span:last-child{background:var(--paper);border:1px solid var(--ink);padding:6px 10px;transform:rotate(3deg);box-shadow:3px 3px 0 var(--ink)}
 .build-art{position:absolute;right:-40px;top:60px;width:38%;transform:rotate(8deg)}
 .build-art svg{width:100%;height:auto}
 .cover-bottom{width:58%;position:relative;z-index:1;display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding-top:18px}
@@ -237,7 +240,7 @@ nav a{font-size:19px}
 .sample-poster h2{font-size:40px}
 .sample-number{font-size:130px;margin-top:24px}
 .sample-unit{margin-bottom:20px}
-.sample-art{top:27%;width:59%}
+.sample-art{top:14%;width:34%;right:2%}
 .sample-caption{font-size:8px}
 .tape{gap:14px;flex-wrap:wrap;justify-content:flex-start}.agent-chip{font-size:11px;gap:7px}.agent-icon{width:34px;height:34px;padding:5px}.toolkit{align-items:flex-start;flex-direction:column;gap:14px}.toolkit>div{gap:14px}
 .tape b{font-size:18px}

@@ -23,6 +23,7 @@ test('card disclosures distinguish parsed and self-reported token totals', () =>
 });
 test('all agent marks are local, renderable and map only to their actual sources', () => {
   assert.equal(agentLogo('Codex (manual)'), AGENT_LOGOS.Codex);
+  assert.equal(agentLogo('Codex CLI'), AGENT_LOGOS.Codex);
   assert.equal(agentLogo('unknown agent'), undefined);
   for (const [name, svg] of Object.entries(AGENT_LOGOS)) {
     assert.doesNotMatch(svg, /<script|<foreignObject|url\(|(?:href|src)=/);
