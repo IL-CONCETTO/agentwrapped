@@ -2,7 +2,7 @@
 
 I turn local coding-agent logs into a year-in-review card. I count sessions, prompts, tokens, estimated hours, and patterns. No LLM calls, paid APIs, or comparisons to other people.
 
-`agentwrapped` was already taken on npm, so I chose **agentwrapped-cli**. This version is not published yet.
+`agentwrapped` was already taken on npm, so I chose **agentwrapped-cli**. It is available on [npm](https://www.npmjs.com/package/agentwrapped-cli), with optional sharing at <https://agentwrapped.ilconcetto.org>.
 
 ![The locked landscape card, made from fake fixture data](docs/card.png)
 
@@ -11,7 +11,7 @@ I turn local coding-agent logs into a year-in-review card. I count sessions, pro
 Node 20.9 or newer:
 
 ```sh
-# Once published:
+# From npm:
 npx agentwrapped-cli --square
 
 # From this checkout today:
@@ -20,7 +20,7 @@ npm run build
 node dist/cli.js --import test/fixtures/demo.json --square --no-publish
 
 # Or install the supplied tarball in an empty directory:
-npm exec --yes --package="./agentwrapped-cli-0.4.3.tgz" -- agentwrapped-cli --no-publish --show-projects --json
+npm exec --yes --package="./agentwrapped-cli-0.4.4.tgz" -- agentwrapped-cli --no-publish --show-projects --json
 ```
 
 Every run writes `agentwrapped-2026.png` (1600×900 wide), `agentwrapped-2026-square.png` (1080×1080), `agentwrapped-2026-story.png` (1080×1920), and `agentwrapped-2026.json` into the current directory. `--square` remains accepted for compatibility but is no longer necessary. I only open the wide image if you pass `--open`. The story card includes the install command under the IL Co mark. The npm name `agentwrapped` is taken, so the working install command and card CTA are `npx agentwrapped-cli`.
@@ -71,7 +71,7 @@ Project names are left out of the card, stats JSON, and publish unless you pass 
 
 ## Publishing and privacy
 
-Confirmed publishes use the hosted service at <https://agentwrapped-cli.work-ilconcetto.workers.dev>. No configuration is needed. To self-host, deploy the included Worker and set `AGENTWRAPPED_URL=https://your-worker.workers.dev` to override the default. HTTPS is required except for localhost development. Rendering local cards never contacts the service.
+Confirmed publishes use the hosted service at <https://agentwrapped.ilconcetto.org>. No configuration is needed. Existing links and older CLI versions continue to work at <https://agentwrapped-cli.work-ilconcetto.workers.dev>; both hostnames serve the same Worker and stored shares. To self-host, deploy the included Worker and set `AGENTWRAPPED_URL=https://your-worker.workers.dev` to override the default. HTTPS is required except for localhost development. Rendering local cards never contacts the service.
 
 Before the confirmation question I show the exact stats JSON. A publish sends only those stats and all three displayed PNGs, with this shape (PNGs shortened here):
 
@@ -141,6 +141,8 @@ The hosted Worker uses the `agentwrapped-shares` KV namespace. To deploy your ow
 npx wrangler login
 npx wrangler kv namespace create agentwrapped-shares --config worker/wrangler.toml
 # Replace the checked-in production namespace id in worker/wrangler.toml with your own id.
+# Remove the [[routes]] custom-domain block, or replace its pattern with a hostname you own.
+# Keep workers_dev = true to use the default workers.dev address.
 npx wrangler deploy --config worker/wrangler.toml
 ```
 

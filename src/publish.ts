@@ -3,7 +3,7 @@ import { MAX_BODY_BYTES, validPayload } from './schema.js';
 import type { RenderedCards } from './card.js';
 
 /** Hosted share service; AGENTWRAPPED_URL overrides this for self-hosting. */
-export const PUBLISH_URL = 'https://agentwrapped-cli.work-ilconcetto.workers.dev';
+export const PUBLISH_URL = 'https://agentwrapped.ilconcetto.org';
 export interface PublishResult { url: string; deleteToken: string }
 export function endpoint(): string {
   const raw = process.env.AGENTWRAPPED_URL ?? PUBLISH_URL;
