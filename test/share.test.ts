@@ -11,7 +11,7 @@ import { renderCard, renderCards } from '../src/card.js';
 import { computeStats } from '../src/stats.js';
 import { importSessions } from '../src/parsers/manual.js';
 import { MAX_BODY_BYTES, validPayload } from '../src/schema.js';
-import { publishedPage } from '../worker/pages.js';
+import { publishedPage } from '../src/pages.js';
 
 /** Quantization can shift flat colors slightly; only count substantial new text/outline ink. */
 const inkChanged = (a: Buffer, b: Buffer, i: number) => [0, 1, 2].reduce((sum, c) => sum + Math.abs(a[i + c]! - b[i + c]!), 0) > 180;
@@ -90,7 +90,7 @@ test('CLI writes wide, square, story and JSON on every run without --square', as
   const cwd = await mkdtemp(path.join(tmpdir(), 'agentwrapped-output-'));
   try {
     await promisify(execFile)(process.execPath, [path.resolve('dist/cli.js'), '--import', path.resolve('test/fixtures/demo.json'), '--no-publish'], { cwd });
-    assert.deepEqual((await readdir(cwd)).sort(), ['agentwrapped-2026-square.png', 'agentwrapped-2026-story.png', 'agentwrapped-2026.json', 'agentwrapped-2026.png']);
+    assert.deepEqual((await readdir(cwd)).sort(), ['agentwrapped-2026-square.png', 'agentwrapped-2026-story.png', 'agentwrapped-2026.html', 'agentwrapped-2026.json', 'agentwrapped-2026.png']);
     assert.equal(JSON.parse(await readFile(path.join(cwd, 'agentwrapped-2026.json'), 'utf8')).estimatedHours, 240);
   } finally { await rm(cwd, { recursive: true, force: true }); }
 });
@@ -131,4 +131,19 @@ test('copy-link copies the canonical URL; failure keeps a selectable, server-ren
     assert.equal(selected, rejects);
     assert.equal(rejects ? button.textContent : copied, rejects ? 'Select the link below' : input.value);
   }
+});
+
+test('the local wrapped page is self-contained: cards beside it on disk, no public link, nothing remote', async () => {
+  const stats = computeStats(await importSessions('test/fixtures/demo.json'), 2026);
+  const { localPage } = await import('../src/pages.js');
+  const html = localPage(stats);
+  assert.match(html, /<meta http-equiv="content-security-policy" content="default-src 'none'; img-src 'self' data:; font-src data:; style-src 'unsafe-inline'; script-src 'nonce-[0-9a-f]{32}'; base-uri 'none'">/);
+  assert.match(html, /class="card-preview" src="agentwrapped-2026\.png"/);
+  for (const suffix of ['', '-square', '-story']) assert.match(html, new RegExp(`href="agentwrapped-2026${suffix}\\.png" download="agentwrapped-2026${suffix}\\.png"`));
+  assert.match(html, /Nothing was uploaded\./);
+  assert.doesNotMatch(html, /property="og:|twitter\.com|id="share-url"|id="copy-link"|"\/u\//);
+  assert.deepEqual([...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => !/^(agentwrapped-2026(-square|-story)?\.png|#|https:\/\/ilco\.ilconcetto\.org)$/.test(u!)), []);
+  const published = await publishedPage(stats, 'abcdefghij', 'https://wrapped.test').text();
+  const sections = (page: string) => page.slice(page.indexOf('<section class="cover">'), page.indexOf('<section class="share-system"'));
+  assert.equal(sections(html), sections(published));
 });
