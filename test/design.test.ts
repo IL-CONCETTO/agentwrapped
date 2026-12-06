@@ -96,6 +96,11 @@ test('pages keep final stats server-rendered, animations optional, inline assets
   assert.ok(Buffer.byteLength(await landingPage().text()) < 60000);
   assert.doesNotMatch(html, /<script[^>]+src=|https:\/\/fonts\./);
 });
+test('landing footer link points at the public npm page, not the private repo', async () => {
+  const html = await landingPage().text();
+  assert.match(html, /<a class="download" href="https:\/\/www\.npmjs\.com\/package\/agentwrapped-cli">Source &amp; privacy details/);
+  assert.doesNotMatch(html, /github\.com/);
+});
 test('a one-session report uses singular counts in the hero, streak and tracklist', async () => {
   const stats = { ...computeStats([], 2026), totalSessions: 1, longestStreak: 1, topProjects: [{ name: 'one-project', sessions: 1 }] };
   const html = await publishedPage(stats, 'abcdefghij', 'https://wrapped.test').text();
