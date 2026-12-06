@@ -247,7 +247,9 @@ nav a{font-size:19px}
 .landing{display:flex;flex-direction:column;align-items:stretch;padding:42px 0 58px;gap:26px}
 .landing .kicker{font-size:10px;margin-bottom:22px}
 .landing h1{font-size:clamp(64px,16vw,96px);margin-bottom:24px}
-.landing-copy>p{font-size:15px;max-width:340px}
+.landing-copy>p{font-size:15px;max-width:340px;color:var(--ink)}
+/* Keep the phone's introductory copy readable from the first frame. */
+.motion-ready .landing-copy>p{animation:none}
 .command{margin-top:24px;max-width:100%;padding:16px}
 .command code{font-size:13px}
 .command-note{font-size:10px}
