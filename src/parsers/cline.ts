@@ -90,7 +90,11 @@ export function clineParser(name: string, roots: string[], sessionRoots: string[
           // inputTokens include cache reads here; report those separately like every other reader.
           const input = Math.max(0, num(u.inputTokens) - num(u.cacheReadTokens)), output = num(u.outputTokens);
           s.inputTokens += input; s.outputTokens += output; s.cacheReadTokens = (s.cacheReadTokens ?? 0) + num(u.cacheReadTokens); s.tokensKnown = true;
-          if (named) { s.models[model] = (s.models[model] ?? 0) + input + output; addUsage(s, model, input, output, num(u.cacheReadTokens)); }
+          if (named) {
+            s.models[model] = (s.models[model] ?? 0) + input + output;
+            const cacheWrite = Math.min(input, num(u.cacheWriteTokens));
+            addUsage(s, model, input - cacheWrite, output, num(u.cacheReadTokens), cacheWrite);
+          }
         }
         if (s.events!.length) { finishSession(s); yield s; }
       }
