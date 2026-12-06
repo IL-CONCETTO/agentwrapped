@@ -41,7 +41,7 @@ test('Claude Code: tool_use blocks, Agent/Task launches and compact boundaries c
   assert.deepEqual(sessions.map(counts), [[4, 2, 1], [0, 0, 0]]);
 }));
 
-test('Codex CLI: tool-call response items, spawn_agent and compacted rows; outputs and other years are not counted', () => temp(async root => {
+test('Codex CLI: tool-call response items, spawn_agent and compacted rows; outputs, other years, sub-agents and forks are not counted', () => temp(async root => {
   const item = (minute: number, payload: object, type = 'response_item') => ({ timestamp: `2026-03-03T08:${String(minute).padStart(2, '0')}:00Z`, type, payload });
   await put(root, 'sessions/rollout.jsonl', jsonl([
     { timestamp: '2026-03-03T08:00:00Z', type: 'session_meta', payload: { id: 'x1', cwd: '/private/repo' } },
@@ -49,14 +49,19 @@ test('Codex CLI: tool-call response items, spawn_agent and compacted rows; outpu
     item(2, { type: 'function_call_output', call_id: 'c1', output: 'secret output' }),
     item(3, { type: 'local_shell_call', status: 'completed' }),
     item(4, { type: 'custom_tool_call', name: 'apply_patch', call_id: 'c2' }),
-    item(5, { type: 'web_search_call' }), item(6, { type: 'tool_search_call' }),
+    item(5, { type: 'web_search_call' }), item(6, { type: 'tool_search_call' }), item(6, { type: 'image_generation_call', status: 'completed' }),
     item(7, { type: 'function_call', name: 'spawn_agent', call_id: 'c3' }),
     item(8, { type: 'message', role: 'assistant' }), item(9, { type: 'reasoning' }),
     item(10, { message: 'private summary' }, 'compacted'),
     { timestamp: '2025-03-03T08:00:00Z', type: 'response_item', payload: { type: 'function_call', name: 'shell' } },
     { timestamp: '2025-03-03T08:00:00Z', type: 'compacted', payload: {} },
   ]));
-  assert.deepEqual((await all(codexParser(root))).map(counts), [[6, 1, 1]]);
+  const call = item(1, { type: 'function_call', name: 'shell', call_id: 'c1' }), prompt = item(1, { type: 'user_message', message: 'go' }, 'event_msg');
+  const meta = (extra: object) => ({ timestamp: '2026-03-04T08:00:00Z', type: 'session_meta', payload: { cwd: '/private/repo', ...extra } });
+  await put(root, 'sessions/sub.jsonl', jsonl([meta({ id: 'x2', source: { subagent: { thread_spawn: { parent_thread_id: 'x1', depth: 1 } } } }), prompt, call, item(2, {}, 'compacted')]));
+  await put(root, 'sessions/fork.jsonl', jsonl([meta({ id: 'x3', forked_from_id: 'x1', source: 'cli' }), prompt, call, item(2, {}, 'compacted')]));
+  const sessions = (await all(codexParser(root))).sort((a, b) => a.id.localeCompare(b.id));
+  assert.deepEqual(sessions.map(counts), [[7, 1, 1], [0, 0, 0], [undefined, undefined, undefined]]);
 }));
 
 test('Gemini CLI: toolCalls on kept messages only; agent runs and compactions stay unknown', () => temp(async root => {

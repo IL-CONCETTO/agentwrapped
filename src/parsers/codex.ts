@@ -4,8 +4,9 @@ import { categorize } from '../categories.js';
 import type { Parser, Session } from '../types.js';
 import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
 
-const TOOL_CALLS = new Set(['function_call', 'local_shell_call', 'custom_tool_call', 'tool_search_call', 'web_search_call']);
-const activitySession = (s: Session): Session => Object.assign(s, { toolCalls: 0, agentRuns: 0, compactions: 0 });
+const TOOL_CALLS = new Set(['function_call', 'local_shell_call', 'custom_tool_call', 'tool_search_call', 'web_search_call', 'image_generation_call']);
+/** A fork's rollout can repeat its parent's records, so its counts stay unknown rather than counted twice. */
+const activitySession = (s: Session, forked = false): Session => forked ? s : Object.assign(s, { toolCalls: 0, agentRuns: 0, compactions: 0 });
 
 export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedir(), '.codex')): Parser {
   const diag = diagnostics();
@@ -15,7 +16,7 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
       const sessions = new Map<string, Session>();
       for await (const file of walk(path.join(root, 'sessions'), n => n.endsWith('.jsonl'))) {
         let s: Session | undefined;
-        let model = 'unknown';
+        let model = 'unknown', subagent = false;
         let totalIn = 0, totalOut = 0, totalCache = 0;
         let lastModels: Record<string, number> = {};
         const seen = new Set<string>();
@@ -25,7 +26,9 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
             const start = date(row.timestamp) ?? date(p.timestamp);
             if (!start) continue;
             const id = typeof p.id === 'string' ? p.id : file;
-            s = activitySession(newSession('Codex CLI', id, start));
+            s = activitySession(newSession('Codex CLI', id, start), typeof p.forked_from_id === 'string');
+            // A sub-agent's own records are not added, as with Claude Code sidechains.
+            subagent = typeof p.source === 'object' && p.source !== null && 'subagent' in p.source;
             setProject(s, p.cwd);
             if (typeof p.model === 'string') model = p.model;
             continue;
@@ -33,10 +36,10 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
           const ts = date(row.timestamp);
           if (!ts) continue;
           if (!s) s = activitySession(newSession('Codex CLI', file, ts));
-          if (ts.getFullYear() === year) {
+          if (ts.getFullYear() === year && s.toolCalls !== undefined && !subagent) {
             // Rollout items: tool-call ResponseItem variants and one `compacted` row per compaction.
             if (row.type === 'compacted') s.compactions!++;
-            if (row.type === 'response_item' && TOOL_CALLS.has(p.type)) { s.toolCalls!++; if (p.type === 'function_call' && p.name === 'spawn_agent') s.agentRuns!++; }
+            if (row.type === 'response_item' && TOOL_CALLS.has(p.type)) { s.toolCalls++; if (p.type === 'function_call' && p.name === 'spawn_agent') s.agentRuns!++; }
           }
           if (row.type === 'turn_context' && typeof p.model === 'string') model = p.model;
           const assistant = row.type === 'response_item' && (p.role === 'assistant' || p.type === 'reasoning') || row.type === 'event_msg' && p.type === 'agent_message';
