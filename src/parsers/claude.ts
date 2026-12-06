@@ -12,7 +12,7 @@ export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? p
     async *parse({ year }) {
       const seen = new Set<string>();
       const excluded = new Set<string>();
-      const replies = new Set<string>();
+      const replies = new Set<string>(), replied = new Set<string>();
       const sessions = new Map<string, Session>();
       for await (const file of walk(root, name => name.endsWith('.jsonl'))) {
         for await (const row of jsonLines(file, diag)) {
@@ -39,8 +39,11 @@ export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? p
           // One reply spans several rows under a message id, each with its own uuid; a resumed session repeats uuids.
           const unread = row.type === 'assistant' && !(typeof row.uuid === 'string' && replies.has(row.uuid));
           if (unread && typeof row.uuid === 'string') replies.add(row.uuid);
-          const reply = unread ? replyTally(textContent(content)) : undefined;
-          if (key && seen.has(key)) { if (current && reply) current.agreement = addTally(current.agreement, { replies: current.agreement ? 0 : 1, count: reply.count }); continue; }
+          // Text rows of one message are one reply, wherever in the message the text starts.
+          const read = unread ? replyTally(textContent(content)) : undefined;
+          const reply = read && { replies: key && replied.has(key) ? 0 : 1, count: read.count };
+          if (reply && key) replied.add(key);
+          if (key && seen.has(key)) { if (current) current.agreement = addTally(current.agreement, reply); continue; }
           if (key) seen.add(key);
           const s = current ?? newSession('Claude Code', id, ts);
           sessions.set(id, s);
