@@ -38,6 +38,8 @@ export function mannersScore(m: NonNullable<Stats['manners']>): { swears: number
   const swears = per100(m.swears), polite = per100(m.please + m.thanks);
   return { swears, polite, tier: !m.swears && !(m.please + m.thanks) ? 'All business' : !m.swears ? 'Spotless record' : polite > swears ? 'Mostly manners' : 'Salty, still shipping' };
 }
+/** A run length in whole minutes, as `19h 53m`. */
+export const runLength = (minutes: number): string => minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 export const plural = (n: number, word: string): string => n === 1 ? word : `${word}${word === word.toUpperCase() ? 'S' : 's'}`;
 export function cardDisclosure(stats: Pick<Stats, 'totalTokens' | 'selfReported'> & Partial<Pick<Stats, 'partialTokens'>>): string {
   return [stats.totalTokens !== undefined ? stats.selfReported ? '¹ Cache inclusion not verified.' : '¹ Cache reads excluded.' : '', stats.partialTokens ? 'Partial logs.' : '', stats.selfReported ? 'Includes self-reported totals.' : ''].filter(Boolean).join(' ');

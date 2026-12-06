@@ -40,7 +40,7 @@ export async function importSessions(file: string): Promise<Session[]> {
     if (r.agreement !== undefined) s.agreement = { replies: whole(r.agreement?.replies, 'agreement'), count: whole(r.agreement.count, 'agreement') };
     if (r.events !== undefined) {
       if (!Array.isArray(r.events)) throw new Error('Invalid events in import');
-      s.events = r.events.map((e: any) => { const timestamp = importDate(typeof e === 'string' ? e : e?.timestamp); if (!Number.isFinite(+timestamp)) throw new Error('Invalid event date in import'); return { timestamp }; });
+      s.events = r.events.map((e: any) => { const timestamp = importDate(typeof e === 'string' ? e : e?.timestamp); if (!Number.isFinite(+timestamp)) throw new Error('Invalid event date in import'); return e?.prompt === true ? { timestamp, prompt: true } : { timestamp }; });
       s.timeKnown = s.events!.length > 1;
     }
     return s;

@@ -82,7 +82,7 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
         const s = Object.assign(newSession('Gemini CLI', id, start), project);
         for (const row of messages.values()) {
           if (!row.timestamp || row.timestamp.getFullYear() !== year) continue;
-          addEvent(s, row.timestamp);
+          addEvent(s, row.timestamp, row.type === 'user');
           if (row.type === 'user') { s.promptCount++; s.topicHint ??= row.topic; s.manners = addTally(s.manners, row.manners); }
           else {
             s.agreement = addTally(s.agreement, row.agreement);

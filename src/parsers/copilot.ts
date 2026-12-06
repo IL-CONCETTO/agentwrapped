@@ -37,7 +37,7 @@ export function copilotParser(root = process.env.COPILOT_HOME || path.join(os.ho
           }
           // Sub-agent rows carry agentId; they are not the person's own turns.
           if (row.agentId || !/^(?:user|assistant|tool)\./.test(row.type)) continue;
-          addEvent(s, ts);
+          addEvent(s, ts, row.type === 'user.message');
           if (row.type === 'user.message') { s.promptCount++; if (typeof data.content === 'string') { s.topicHint ??= categorize(data.content); s.manners = addTally(s.manners, promptTally(data.content)); } }
           if (row.type === 'assistant.message' && typeof data.content === 'string') s.agreement = addTally(s.agreement, replyTally(data.content));
         }

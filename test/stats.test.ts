@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeTime, computeStats, streak } from '../src/stats.js';
+import { activeTime, computeStats, longestRun, streak } from '../src/stats.js';
 import type { Session } from '../src/types.js';
 const s = (day: string, extra: Partial<Session> = {}): Session => ({ agent: 'Claude Code', id: day, start: new Date(`${day}T22:00:00`), end: new Date(`${day}T22:10:00`), activeMs: 600000, inputTokens: 100, outputTokens: 50, models: { 'claude-opus': 150 }, promptCount: 1, ...extra });
 test('hours exclude gaps over fifteen minutes and dedupe timestamps', () => {
@@ -41,4 +41,31 @@ test('genre needs ten classified sessions, forty percent and a unique leader; ot
   assert.equal(computeStats(topics({ 'bug fix': 3, tests: 3, docs: 2, refactor: 2 }), 2026).category, undefined);
   assert.equal(computeStats(topics({ 'bug fix': 5, tests: 5 }), 2026).category, undefined);
   assert.equal(computeStats(topics({ other: 30 }), 2026).category, undefined);
+});
+
+const at = (minute: number, prompt = false) => ({ timestamp: new Date(Date.UTC(2026, 4, 1, 10, minute)), ...(prompt ? { prompt } : {}) });
+const timed = (id: string, events: ReturnType<typeof at>[]): Session => s('2026-05-01', { id, events, timeKnown: true });
+test('longest autonomous run starts at a prompt and ends at the next prompt or a long gap', () => {
+  assert.equal(longestRun([at(0), at(5), at(10, true), at(20), at(30), at(31, true), at(40), at(56), at(60)]), 20 * 60000);
+  assert.equal(longestRun([at(0), at(10), at(20)]), 0);
+  assert.equal(longestRun([at(0, true), at(16), at(20)]), 0);
+});
+test('parallel agents count sessions sharing a five-minute window', () => {
+  const stats = computeStats([
+    timed('a', [at(0, true), at(4), at(12), at(21)]),
+    timed('b', [at(1, true), at(11), at(40)]),
+    timed('c', [at(13, true), at(14)]),
+  ], 2026);
+  assert.deepEqual(stats.parallel, { peak: 3, hours: 0.2, partial: false });
+  assert.deepEqual(stats.autonomousRun, { minutes: 21, partial: false });
+});
+test('missing timestamps or prompt marks are partial or hidden, never zero', () => {
+  const none = computeStats([s('2026-05-01', { events: undefined })], 2026);
+  assert.equal(none.parallel, undefined);
+  assert.equal(none.autonomousRun, undefined);
+  const mixed = computeStats([timed('a', [at(0, true), at(9)]), timed('b', [at(0), at(9)]), s('2026-05-02', { events: undefined })], 2026);
+  assert.deepEqual(mixed.parallel, { peak: 2, hours: 0.2, partial: true });
+  assert.deepEqual(mixed.autonomousRun, { minutes: 9, partial: true });
+  assert.equal(computeStats([timed('b', [at(0), at(9)])], 2026).autonomousRun, undefined);
+  assert.ok(!JSON.stringify(mixed).includes('timestamp'));
 });

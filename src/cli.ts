@@ -15,7 +15,7 @@ import { localPage } from './pages.js';
 import type { Stats } from './types.js';
 import { GENRE_NAMES } from './categories.js';
 import { modelExtremes } from './models.js';
-import { estimatedTime, mannersScore, plural } from './design.js';
+import { estimatedTime, mannersScore, plural, runLength } from './design.js';
 
 const HELP = `${APP_NAME} — your year with coding agents, counted locally
 
@@ -61,6 +61,8 @@ export function summary(s: Stats): string {
   if (s.wildCard) out.push(s.wildCard);
   if (s.eraLine) out.push(s.eraLine);
   if (s.modelsTried) out.push(`You tried ${s.modelsTried} model families in ${s.year}.`);
+  if (s.parallel) out.push(`Peak parallel agents: ${s.parallel.peak} / ${s.parallel.hours} hours with two or more running${s.parallel.partial ? ' (partial logs)' : ''}`);
+  if (s.autonomousRun) out.push(`Longest autonomous run: ${runLength(s.autonomousRun.minutes)}${s.autonomousRun.partial ? ' (partial logs)' : ''}`);
   if (s.partialHours || s.partialTokens) for (const c of s.coverage ?? []) out.push(`${c.agent} coverage: ${c.timedRecords}/${c.records} timed session records; ${c.tokenRecords}/${c.records} with session token totals`);
   out.push(...s.funLines);
   if (s.topProjects) out.push(`Projects: ${s.topProjects.map(p => p.name).join(', ')}`);
