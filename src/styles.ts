@@ -1,4 +1,4 @@
-import { BUILD_PALETTE } from '../src/design.js';
+import { BUILD_PALETTE } from './design.js';
 import { SERIF_FONT } from './font.js';
 
 export const css = `

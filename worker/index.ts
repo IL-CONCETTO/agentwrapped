@@ -1,5 +1,5 @@
 import { MAX_BODY_BYTES, validPayload, type PublishPayload } from '../src/schema.js';
-import { landingPage, publishedPage, securityHeaders } from './pages.js';
+import { landingPage, publishedPage, securityHeaders } from '../src/pages.js';
 
 export interface KV {
   get(key: string): Promise<string | null>;

@@ -5,7 +5,7 @@ import { enrichStory, hasComeback, yearEras, type StorySession } from '../src/st
 import { headlineLines, HEADLINES, heroNumber } from '../src/design.js';
 import { GENRE_NAMES } from '../src/categories.js';
 import { validStats } from '../src/schema.js';
-import { publishedPage } from '../worker/pages.js';
+import { publishedPage } from '../src/pages.js';
 import type { Session, Stats } from '../src/types.js';
 
 const HOUR = 3600000;
