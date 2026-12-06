@@ -33,7 +33,7 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
     const ts = milliseconds(row.time?.created);
     if (!ts) { diag.skippedLines++; return; }
     if (ts.getFullYear() === year) {
-      if (role !== 'user' || text !== undefined) addEvent(s, ts);
+      if (role !== 'user' || text !== undefined) addEvent(s, ts, role === 'user');
       if (role === 'user' && text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); }
       const model = role === 'assistant' ? row.modelID ?? row.model?.id : undefined;
       if (typeof model === 'string') s.models[model] ??= 0;

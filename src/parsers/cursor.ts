@@ -43,7 +43,7 @@ export function cursorParser(files: string[] = cursorDatabases()): Parser {
               const user = b.type === 1, ts = epoch(b.createdAt) ?? epoch(b.timingInfo?.clientStartTime);
               // Undated bubbles belong to the year their chat started; they add no time.
               if ((ts ?? start).getFullYear() !== year) continue;
-              if (ts) addEvent(s, ts);
+              if (ts) addEvent(s, ts, user && typeof b.text === 'string' && !!b.text.trim());
               const end = epoch(b.timingInfo?.clientEndTime);
               if (end?.getFullYear() === year) addEvent(s, end);
               if (user && typeof b.text === 'string' && b.text.trim()) { s.promptCount++; s.topicHint ??= categorize(b.text); }
