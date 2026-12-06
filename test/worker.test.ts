@@ -48,3 +48,14 @@ test('Worker publish → OG page → PNG → token deletion; TTL, schema, rate l
   assert.equal((await post()).status, 429);
   assert.match(await (await call('/')).text(), /npx agentwrapped-cli/);
 });
+
+test('Landing page head carries a description and link preview tags with an absolute image', async () => {
+  const page = await (await worker.fetch(new Request('https://wrapped.test/'), { WRAPPED: {} as KV })).text();
+  const head = page.slice(0, page.indexOf('<style>'));
+  assert.match(head, /<meta name="description" content="[^"]{50,200}">/);
+  for (const property of ['og:title', 'og:description', 'og:type']) assert.match(head, new RegExp(`<meta property="${property}" content="[^"]+">`));
+  assert.match(head, /<meta property="og:url" content="https:\/\/wrapped\.test\/">/);
+  assert.match(head, /<meta property="og:image" content="https:\/\/wrapped\.test\/preview\.png">/);
+  assert.match(head, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.match(head, /<meta name="twitter:image" content="https:\/\/wrapped\.test\/preview\.png">/);
+});

@@ -27,7 +27,7 @@ async function boundedJSON(request: Request): Promise<unknown> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url), pathname = url.pathname;
-    if (request.method === 'GET' && pathname === '/') return landingPage();
+    if (request.method === 'GET' && pathname === '/') return landingPage(url.origin);
     if (request.method === 'POST' && pathname === '/api/publish') {
       if (!request.headers.get('content-type')?.startsWith('application/json')) return json({ error: 'Expected JSON' }, 415);
       let payload: unknown;

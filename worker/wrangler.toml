@@ -7,6 +7,10 @@ workers_dev = true
 pattern = "agentwrapped.ilconcetto.org"
 custom_domain = true
 
+# Static files for the landing page, such as its link preview image.
+[assets]
+directory = "public"
+
 [[kv_namespaces]]
 binding = "WRAPPED"
 # Production namespace: agentwrapped-shares.
