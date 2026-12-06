@@ -3,7 +3,7 @@ import os from 'node:os';
 import { categorize } from '../categories.js';
 import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser } from '../types.js';
-import { addEvent, date, diagnostics, editorDataRoots, exists, finishSession, milliseconds, newSession, num } from './shared.js';
+import { addEvent, addUsage, date, diagnostics, editorDataRoots, exists, finishSession, milliseconds, newSession, num } from './shared.js';
 
 export const cursorDatabases = (home = os.homedir(), env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): string[] =>
   editorDataRoots(home, env, platform).map(base => path.join(base, 'Cursor', 'User', 'globalStorage', 'state.vscdb'));
@@ -59,7 +59,7 @@ export function cursorParser(files: string[] = cursorDatabases()): Parser {
               const input = num(b.tokenCount?.inputTokens), output = num(b.tokenCount?.outputTokens);
               if (input + output > 0) {
                 s.inputTokens += input; s.outputTokens += output; s.tokensKnown = true;
-                if (named) s.models[model] = (s.models[model] ?? 0) + input + output;
+                if (named) { s.models[model] = (s.models[model] ?? 0) + input + output; addUsage(s, model, input, output); }
               }
             }
             // A prompt missing from the timeline would merge the runs on either side of it.

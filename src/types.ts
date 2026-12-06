@@ -4,6 +4,8 @@ export interface Event { timestamp: Date; prompt?: boolean }
 export interface Manners { prompts: number; swears: number; please: number; thanks: number }
 /** "You're absolutely right" matches over the agent replies whose text was read. */
 export interface Agreement { replies: number; count: number }
+/** One model's tokens by kind; `input` excludes cache reads and cache writes. */
+export interface TokenUsage { input: number; output: number; cacheRead: number; cacheWrite: number }
 
 export interface Session {
   agent: string;
@@ -15,6 +17,8 @@ export interface Session {
   outputTokens: number;
   /** Observed model names and non-cache usage; zero preserves a name without known usage. */
   models: Record<string, number>;
+  /** Per-model tokens by kind, only where the log attributes them to a model. */
+  usage?: Record<string, TokenUsage>;
   project?: string;
   /** Private directory digest for counting; never copied into public stats. */
   projectKey?: string;
@@ -54,6 +58,10 @@ export interface Stats {
   outputTokens?: number;
   totalTokens?: number;
   cacheReadTokens?: number;
+  /** What the recorded tokens cost at API list prices of `pricedAt`; partial when some tokens have no price. */
+  apiCost?: { usd: number; partial: boolean; pricedAt: string };
+  /** Cache reads as a share of cache reads plus input, over sessions that record cache reads. */
+  cacheHit?: { percent: number; partial: boolean };
   estimatedHours?: number;
   activeDays?: number;
   longestStreak?: number;

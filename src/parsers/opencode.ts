@@ -3,7 +3,7 @@ import os from 'node:os';
 import { categorize } from '../categories.js';
 import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser, Session } from '../types.js';
-import { addEvent, diagnostics, exists, finishSession, jsonObject, milliseconds, newSession, num, setProject, walk } from './shared.js';
+import { addEvent, addUsage, diagnostics, exists, finishSession, jsonObject, milliseconds, newSession, num, setProject, walk } from './shared.js';
 
 /** OpenCode uses XDG data on Windows too; older Windows installations may use AppData. */
 export function opencodeRoots(home = os.homedir(), env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): string[] {
@@ -44,6 +44,7 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
         const input = num(t.input) + num(t.cache?.write), output = num(t.output) + num(t.reasoning);
         s.inputTokens += input; s.outputTokens += output; s.cacheReadTokens = (s.cacheReadTokens ?? 0) + num(t.cache?.read); s.tokensKnown = true;
         if (typeof model === 'string') s.models[model] = (s.models[model] ?? 0) + input + output;
+        addUsage(s, model, num(t.input), output, num(t.cache?.read), num(t.cache?.write));
       }
     }
     if (role === 'assistant') for (const value of [row.time?.firstToken, row.time?.streamed, row.time?.completed]) {

@@ -3,7 +3,7 @@ import os from 'node:os';
 import { categorize } from '../categories.js';
 import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser, Session } from '../types.js';
-import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
+import { addEvent, addUsage, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
 
 export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedir(), '.codex')): Parser {
   const diag = diagnostics();
@@ -52,7 +52,7 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
               const output = Math.max(0, nextOut - totalOut);
               s.inputTokens += input; s.outputTokens += output;
               s.cacheReadTokens = (s.cacheReadTokens ?? 0) + Math.max(0, nextCache - totalCache);
-              if (model !== 'unknown') lastModels[model] = (lastModels[model] ?? 0) + input + output;
+              if (model !== 'unknown') { lastModels[model] = (lastModels[model] ?? 0) + input + output; addUsage(s, model, input, output, Math.max(0, nextCache - totalCache)); }
               s.tokensKnown = true;
             }
             totalIn = nextIn; totalOut = nextOut; totalCache = nextCache;

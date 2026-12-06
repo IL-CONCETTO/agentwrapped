@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { categorize } from '../categories.js';
 import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Agreement, Manners, Parser, Session } from '../types.js';
-import { addEvent, date, diagnostics, exists, finishSession, jsonLines, jsonObject, newSession, num, setProject, walk } from './shared.js';
+import { addEvent, addUsage, date, diagnostics, exists, finishSession, jsonLines, jsonObject, newSession, num, setProject, walk } from './shared.js';
 
 interface Message {
   id: string; type: string; timestamp?: Date; topic?: string; manners?: Manners; agreement?: Agreement;
@@ -90,6 +90,7 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
             if (row.known) {
               s.tokensKnown = true; s.inputTokens += row.input; s.outputTokens += row.output;
               s.cacheReadTokens = (s.cacheReadTokens ?? 0) + row.cache;
+              addUsage(s, row.model, row.input, row.output, row.cache);
             }
           }
         }
