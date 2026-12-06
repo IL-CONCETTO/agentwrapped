@@ -5,11 +5,13 @@ import { createInterface } from 'node:readline/promises';
 import { stdin, stdout, stderr } from 'node:process';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { APP_NAME } from './brand.js';
 import { registry, collect } from './parsers/index.js';
 import { importSessions, manualSession } from './parsers/manual.js';
 import { computeStats } from './stats.js';
 import { renderCards } from './card.js';
+import { localPage } from './pages.js';
 import type { Stats } from './types.js';
 import { GENRE_NAMES } from './categories.js';
 import { modelExtremes } from './models.js';
@@ -27,7 +29,8 @@ Usage: npx ${APP_NAME} [options]
   --no-publish        Never ask to publish
   --publish           Ask to publish; still requires typing yes in a TTY
   --json              Print stats JSON on stdout (messages on stderr)
-  --open              Open the landscape card in your local image viewer
+  --no-open           Do not open the wrapped page in your browser
+  --open              Open it even when not run in a terminal
   --help              Show help
   --version           Show version
 
@@ -64,7 +67,7 @@ async function main(): Promise<void> {
     year: { type: 'string' }, import: { type: 'string' }, 'aider-root': { type: 'string', multiple: true },
     manual: { type: 'boolean' }, cursor: { type: 'boolean' }, square: { type: 'boolean' },
     'show-projects': { type: 'boolean' }, 'no-publish': { type: 'boolean' }, publish: { type: 'boolean' },
-    json: { type: 'boolean' }, open: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
+    json: { type: 'boolean' }, open: { type: 'boolean' }, 'no-open': { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
   } });
   if (values.help) { stdout.write(HELP); return; }
   if (values.version) { const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')); stdout.write(`${pkg.version}\n`); return; }
@@ -104,6 +107,8 @@ async function main(): Promise<void> {
     await writeFile(`${stem}.json`, `${JSON.stringify(stats, null, 2)}\n`);
     await writeFile(`${stem}-square.png`, cards.square);
     await writeFile(`${stem}-story.png`, cards.story);
+    await writeFile(`${stem}.html`, localPage(stats));
+    log(`Page: ${path.resolve(`${stem}.html`)}`);
     log(`Card: ${path.resolve(`${stem}.png`)}`);
     log(`Square card: ${path.resolve(`${stem}-square.png`)}`);
     log(`Story card: ${path.resolve(`${stem}-story.png`)}`);
@@ -111,10 +116,12 @@ async function main(): Promise<void> {
     if (found.skippedLines) log(`Skipped ${found.skippedLines} unreadable lines`);
     if (found.unreadableFiles) log(`Skipped ${found.unreadableFiles} unreadable files`);
     if (values.json) stdout.write(`${JSON.stringify(stats, null, 2)}\n`);
-    if (values.open) {
+    if (!values['no-open'] && (values.open || tty)) {
+      log('Opening your wrapped page in the browser. It is a file on this machine; nothing was uploaded.');
       const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer.exe' : 'xdg-open';
-      const child = spawn(cmd, [path.resolve(`${stem}.png`)], { detached: true, stdio: 'ignore', shell: false });
-      child.on('error', () => log('Could not open the image viewer; open the card file yourself.')); child.unref();
+      const page = path.resolve(`${stem}.html`);
+      const child = spawn(cmd, [process.platform === 'win32' ? page : pathToFileURL(page).href], { detached: true, stdio: 'ignore', shell: false });
+      child.on('error', () => log('Could not open your browser; open the page file yourself.')); child.unref();
     }
     if (!values['no-publish'] && tty) {
       log('\nExact stats JSON that would be sent (alongside all three PNGs shown above):');

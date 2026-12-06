@@ -8,3 +8,4 @@ agentwrapped-*.png
 agentwrapped-*.json
 .env
 .dev.vars
+agentwrapped-*.html

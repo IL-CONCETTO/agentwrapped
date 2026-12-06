@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computeStats } from '../src/stats.js';
 import { modelExtremes, modelName } from '../src/models.js';
 import { validStats } from '../src/schema.js';
-import { publishedPage } from '../worker/pages.js';
+import { publishedPage } from '../src/pages.js';
 import type { Session } from '../src/types.js';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';

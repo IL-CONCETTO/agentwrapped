@@ -30,7 +30,7 @@ class Capture(http.server.BaseHTTPRequestHandler):
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Capture)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 env = dict(os.environ, AGENTWRAPPED_URL=f'http://127.0.0.1:{server.server_port}')
-command = ['node', str(ROOT / 'dist/cli.js'), '--import', str(ROOT / 'test/fixtures/demo.json')]
+command = ['node', str(ROOT / 'dist/cli.js'), '--no-open', '--import', str(ROOT / 'test/fixtures/demo.json')]
 
 
 def run_tty(answer):

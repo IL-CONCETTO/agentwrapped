@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { SERIF_FONT } from '../worker/font.js';
+import { SERIF_FONT } from '../src/font.js';
 import { runInNewContext } from 'node:vm';
 import { Resvg } from '@resvg/resvg-js';
 import { cardDisclosure, modelRing, BUILD_PALETTE } from '../src/design.js';
 import { AGENT_LOGOS, agentLogo } from '../src/agent-logos.js';
 import { modelLogo } from '../src/model-logos.js';
-import { publishedPage, landingPage } from '../worker/pages.js';
+import { publishedPage, landingPage } from '../src/pages.js';
 import { computeStats } from '../src/stats.js';
 import { importSessions } from '../src/parsers/manual.js';
 
