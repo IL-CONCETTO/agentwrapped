@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import worker, { type KV } from '../worker/index.js';
 import { computeStats } from '../src/stats.js';
 import { importSessions } from '../src/parsers/manual.js';
@@ -58,4 +59,11 @@ test('Landing page head carries a description and link preview tags with an abso
   assert.match(head, /<meta property="og:image" content="https:\/\/wrapped\.test\/preview\.png">/);
   assert.match(head, /<meta name="twitter:card" content="summary_large_image">/);
   assert.match(head, /<meta name="twitter:image" content="https:\/\/wrapped\.test\/preview\.png">/);
+});
+
+test('Pages forbid proxy rewriting, so Cloudflare cannot inject its analytics beacon, and a favicon ships with the static files', async () => {
+  const env = { WRAPPED: { get: async () => null } as unknown as KV };
+  for (const route of ['/', '/u/abcdefghij']) assert.match((await worker.fetch(new Request(`https://wrapped.test${route}`), env)).headers.get('cache-control')!, /\bno-transform\b/);
+  const icon = await readFile(new URL('../worker/public/favicon.ico', import.meta.url));
+  assert.deepEqual([...icon.subarray(0, 4)], [0, 0, 1, 0]);
 });

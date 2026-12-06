@@ -8,7 +8,7 @@ import { modelExtremes } from './models.js';
 import { css } from './styles.js';
 
 export const securityHeaders = {
-  'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store, no-transform',
   'content-security-policy': "default-src 'none'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
 const escape = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
