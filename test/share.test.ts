@@ -132,3 +132,24 @@ test('copy-link copies the canonical URL; failure keeps a selectable, server-ren
     assert.equal(rejects ? button.textContent : copied, rejects ? 'Select the link below' : input.value);
   }
 });
+
+test('under one hour the headline counts minutes, and time that rounds to nothing falls back to sessions', async () => {
+  const stats = computeStats(await importSessions('test/fixtures/demo.json'), 2026);
+  const page = async (estimatedHours: number) => publishedPage({ ...stats, estimatedHours }, 'abcdefghij', 'https://wrapped.test').text();
+  const tweet = (html: string) => new URL(/href="(https:\/\/twitter.com\/intent\/tweet\?[^"]+)"/.exec(html)![1]!.replaceAll('&amp;', '&')).searchParams.get('text')!;
+
+  const short = await page(0.4);
+  assert.match(short, /data-number="24"><span class="final">24<\/span><\/div><div class="label">ESTIMATED MINUTES</);
+  assert.match(short, /property="og:description" content="\d+ sessions, 24 estimated minutes /);
+  assert.match(tweet(short), /^24 estimated minutes building/);
+  assert.doesNotMatch(short, /ESTIMATED HOUR|estimated hour/);
+
+  const hour = await page(1);
+  assert.match(hour, /data-number="1"><span class="final">1<\/span><\/div><div class="label">ESTIMATED HOUR</);
+  assert.match(tweet(hour), /^1 estimated hour building/);
+
+  const none = await page(0);
+  assert.match(none, new RegExp(`data-number="${stats.totalSessions}"><span class="final">${stats.totalSessions}</span></div><div class="label">SESSIONS<`));
+  assert.doesNotMatch(none, /ESTIMATED|estimated (hour|minute)/);
+  assert.match(tweet(none), new RegExp(`^${stats.totalSessions} sessions building`));
+});

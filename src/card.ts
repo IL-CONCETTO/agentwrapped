@@ -3,7 +3,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
 import { APP_NAME, BRAND_NAME, BRAND_URL } from './brand.js';
-import { cardDisclosure, headlineLines, heroNumber, plural, buildArtwork, BUILD_PALETTE } from './design.js';
+import { cardDisclosure, headlineLines, heroNumber, heroStat, plural, buildArtwork, BUILD_PALETTE } from './design.js';
 import { agentLogo } from './agent-logos.js';
 import { modelLogo } from './model-logos.js';
 import { GENRE_NAMES } from './categories.js';
@@ -63,8 +63,8 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     readFile(new URL('../assets/Inter-Bold.ttf', import.meta.url)),
     readFile(new URL('../assets/InstrumentSerif-Regular.ttf', import.meta.url)),
   ]);
-  const hasTime = stats.estimatedHours !== undefined;
-  const hero = heroNumber(stats.estimatedHours ?? stats.totalSessions);
+  const headline = heroStat(stats), hasTime = headline.unit !== 'session';
+  const hero = heroNumber(headline.value);
   const title = headlineLines(stats.persona, stats);
   const titleWidth = story ? 900 : square ? 740 : 850;
   const titleSize = Math.min(story ? 104 : square ? 88 : 86, titleWidth / (Math.max(...title.map(line => line.length)) * .48));
@@ -76,7 +76,7 @@ export async function renderCard(stats: Stats, format: CardFormat | boolean = 'w
     el({ width: '100%', ...singleLine }, least.length ? `${least.length > 1 ? 'JOINT LEAST' : 'LEAST'} TOKENS / ${modelLabel(least)}` : stats.modelUsage!.length === 1 ? 'ONE NAMED MODEL / NO LEAST-USED COMPARISON' : 'ALL NAMED MODELS TIED'),
   ) : undefined;
   const genre = stats.category ? GENRE_NAMES[stats.category] : undefined;
-  const unit = hasTime ? `ESTIMATED ${plural(Math.round(stats.estimatedHours ?? 0), 'HOUR')}${stats.partialHours ? ' / PARTIAL LOGS' : ''}` : plural(stats.totalSessions, 'SESSION');
+  const unit = hasTime ? `ESTIMATED ${plural(headline.value, headline.unit.toUpperCase())}${stats.partialHours ? ' / PARTIAL LOGS' : ''}` : plural(stats.totalSessions, 'SESSION');
   const rootStyle = { width: w, height: h, color: INK, backgroundColor: PAPER, fontFamily: 'Inter', position: 'relative', overflow: 'hidden' };
   const header = [label('agentwrapped', story ? 80 : 60, story ? 64 : 42, { fontSize: story ? 24 : 20, fontWeight: 700, letterSpacing: -1 }), label(`${stats.year} / BUILD MODE`, story ? 775 : square ? 790 : 1290, story ? 70 : 47, { fontSize: 14 })];
   const heading = (x: number, y: number) => at(x, y, { width: titleWidth, flexDirection: 'column', fontFamily: 'Instrument Serif', fontSize: titleSize, letterSpacing: -2, lineHeight: .97 }, title.map(line => el({}, line)));
