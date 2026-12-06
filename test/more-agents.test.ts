@@ -159,6 +159,7 @@ test('Cursor: chats from the state database, inline and per-bubble layouts, zero
   set.run('bubbleId:newer:u1', JSON.stringify({ type: 1, text: 'belongs to another chat', createdAt: new Date(t).toISOString() }));
   set.run('bubbleId:new:bad', '{broken');
   set.run('composerData:legacy', JSON.stringify({ createdAt: t + 86_400_000, conversation: [{ type: 1, text: 'explain this' }, { type: 2, text: 'sure', tokenCount: { inputTokens: 0, outputTokens: 0 } }] }));
+  set.run('composerData:mixed', JSON.stringify({ composerId: 'mixed', createdAt: t + 172_800_000, conversation: [{ type: 1, text: 'start', createdAt: t + 172_800_000 }, { type: 2, text: 'ok', createdAt: t + 172_860_000 }, { type: 1, text: 'undated follow-up' }, { type: 2, text: 'ok', createdAt: t + 172_920_000 }] }));
   set.run('composerData:empty', JSON.stringify({ createdAt: t, conversation: [] }));
   set.run('composerData:old', JSON.stringify({ createdAt: Date.UTC(2025, 1, 1), conversation: [{ type: 1, text: 'last year' }] }));
   set.run('composerData:deleted', null);
@@ -166,8 +167,10 @@ test('Cursor: chats from the state database, inline and per-bubble layouts, zero
   const parser = cursorParser([file, path.join(root, 'missing.vscdb')]);
   assert.equal(await parser.detect(), true);
   const sessions = (await all(parser)).sort((a, b) => +a.start - +b.start);
-  assert.deepEqual(sessions.map(s => s.id), ['new', 'legacy']);
-  const [modern, legacy] = sessions;
+  assert.deepEqual(sessions.map(s => s.id), ['new', 'legacy', 'mixed']);
+  const [modern, legacy, mixed] = sessions;
+  assert.equal(modern!.events![0]!.prompt, true);
+  assert.deepEqual([mixed!.promptCount, mixed!.events!.some(e => e.prompt)], [2, false]);
   assert.equal(modern!.promptCount, 1);
   assert.deepEqual([modern!.inputTokens, modern!.outputTokens, modern!.tokensKnown], [900, 100, true]);
   assert.deepEqual(modern!.models, { 'claude-4-sonnet': 1000 });

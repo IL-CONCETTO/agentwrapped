@@ -80,10 +80,10 @@ export function textContent(value: unknown): string {
 export function newSession(agent: string, id: string, start: Date): Session {
   return { agent, id, start, end: start, activeMs: 0, inputTokens: 0, outputTokens: 0, models: {}, promptCount: 0, events: [], tokensKnown: false, timeKnown: false };
 }
-export function addEvent(s: Session, d: Date): void {
+export function addEvent(s: Session, d: Date, prompt = false): void {
   if (d < s.start) s.start = d;
   if (d > s.end) s.end = d;
-  s.events!.push({ timestamp: d });
+  s.events!.push(prompt ? { timestamp: d, prompt } : { timestamp: d });
   s.timeKnown = s.events!.length > 1;
 }
 /** Where VS Code-family editors keep per-user data on this platform. */

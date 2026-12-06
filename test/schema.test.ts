@@ -23,3 +23,12 @@ test('publish schema: actual card accepted, unknown keys, private objects, and o
   assert.equal(validStats({ ...stats, hourOfDay: [1, 2] }), false);
   assert.equal(validStats({ ...stats, agentSplit: [{ name: '/a/path', count: 1, percent: 100 }] }), false);
 });
+
+test('parallel and autonomous run fields are optional and numeric only', () => {
+  const stats = computeStats([], 2026);
+  assert.equal(validStats(stats), true);
+  assert.equal(validStats({ ...stats, parallel: { peak: 3, hours: 1.5, partial: false }, autonomousRun: { minutes: 95, partial: true } }), true);
+  assert.equal(validStats({ ...stats, parallel: { peak: 0, hours: 0, partial: false } }), false);
+  assert.equal(validStats({ ...stats, parallel: { peak: 2, hours: 1, partial: false, sessions: ['a'] } }), false);
+  assert.equal(validStats({ ...stats, autonomousRun: { minutes: '95', partial: false } }), false);
+});

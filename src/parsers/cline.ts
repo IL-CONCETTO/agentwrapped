@@ -49,10 +49,11 @@ export function clineParser(name: string, roots: string[], sessionRoots: string[
           if (!ts || !['say', 'ask'].includes(m.type)) { diag.skippedLines++; continue; }
           if (!Number.isFinite(+s.start)) s.start = s.end = ts;
           if (ts.getFullYear() !== year) continue;
-          addEvent(s, ts);
-          if (m.type !== 'say') continue;
           // Cline opens a task with `task`; Roo Code and Kilo Code open it with a plain `text` row.
-          if (m.say === 'task' || m.say === 'user_feedback' || (index === 0 && m.say === 'text')) { s.promptCount++; if (typeof m.text === 'string') s.topicHint ??= categorize(m.text); }
+          const prompt = m.type === 'say' && (m.say === 'task' || m.say === 'user_feedback' || (index === 0 && m.say === 'text'));
+          addEvent(s, ts, prompt);
+          if (m.type !== 'say') continue;
+          if (prompt) { s.promptCount++; if (typeof m.text === 'string') s.topicHint ??= categorize(m.text); }
           const model = m.modelInfo?.modelId;
           if (typeof model === 'string' && model) s.models[model] ??= 0;
           if (m.say !== 'api_req_started' || typeof m.text !== 'string') continue;
@@ -79,8 +80,9 @@ export function clineParser(name: string, roots: string[], sessionRoots: string[
           if (!ts || !['user', 'assistant'].includes(m.role)) { diag.skippedLines++; continue; }
           if (!Number.isFinite(+s.start)) s.start = s.end = ts;
           if (ts.getFullYear() !== year) continue;
-          addEvent(s, ts);
-          if (m.role === 'user') { const text = typedText(m.content); if (text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); } continue; }
+          const text = m.role === 'user' ? typedText(m.content) : undefined;
+          addEvent(s, ts, text !== undefined);
+          if (m.role === 'user') { if (text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); } continue; }
           const model = m.modelInfo?.id, named = typeof model === 'string' && model && model.toLowerCase() !== 'unknown', u = m.metrics;
           if (named) s.models[model] ??= 0;
           if (typeof u?.inputTokens !== 'number' || typeof u.outputTokens !== 'number') continue;
