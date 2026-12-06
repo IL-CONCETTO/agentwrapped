@@ -39,14 +39,17 @@ export function cursorParser(files: string[] = cursorDatabases()): Parser {
             const bubbles: any[] = Array.isArray(meta.conversation) && meta.conversation.length ? meta.conversation
               : (readBubbles.all(`bubbleId:${id}:`, `bubbleId:${id};`) as { value: unknown }[]).filter(b => b.value !== null).map(b => parse(b.value)).filter(Boolean);
             const s = newSession('Cursor', id, start);
+            let undatedPrompt = false;
             for (const b of bubbles) {
               const user = b.type === 1, ts = epoch(b.createdAt) ?? epoch(b.timingInfo?.clientStartTime);
               // Undated bubbles belong to the year their chat started; they add no time.
               if ((ts ?? start).getFullYear() !== year) continue;
-              if (ts) addEvent(s, ts, user && typeof b.text === 'string' && !!b.text.trim());
+              const prompt = user && typeof b.text === 'string' && !!b.text.trim();
+              if (ts) addEvent(s, ts, prompt);
+              else if (prompt) undatedPrompt = true;
               const end = epoch(b.timingInfo?.clientEndTime);
               if (end?.getFullYear() === year) addEvent(s, end);
-              if (user && typeof b.text === 'string' && b.text.trim()) { s.promptCount++; s.topicHint ??= categorize(b.text); }
+              if (prompt) { s.promptCount++; s.topicHint ??= categorize(b.text); }
               const model = user ? undefined : b.modelInfo?.modelName;
               const named = typeof model === 'string' && model && model !== 'default';
               if (named) s.models[model] ??= 0;
@@ -57,6 +60,8 @@ export function cursorParser(files: string[] = cursorDatabases()): Parser {
                 if (named) s.models[model] = (s.models[model] ?? 0) + input + output;
               }
             }
+            // A prompt missing from the timeline would merge the runs on either side of it.
+            if (undatedPrompt) for (const event of s.events!) delete event.prompt;
             if (s.promptCount) { finishSession(s); yield s; }
           }
         } catch { diag.unreadableFiles++; }
