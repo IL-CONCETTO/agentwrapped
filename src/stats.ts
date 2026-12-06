@@ -2,6 +2,7 @@ import type { Session, Split, Stats } from './types.js';
 import { BUCKETS, dominantGenre } from './categories.js';
 import { enrichStory, type StorySession } from './story.js';
 import { modelName } from './models.js';
+import { estimatedTime } from './design.js';
 
 export const GAP_MS = 15 * 60 * 1000;
 const dayKey = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -120,7 +121,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   enrichStory(stats, story);
   // Never truncate a ranking and accidentally label a top-N model the least-used.
   if (namedModels.size && namedModels.size <= 128) stats.modelUsage = [...namedModels].map(([name, tokens]) => ({ name, tokens })).sort((a, b) => b.tokens - a.tokens || a.name.localeCompare(b.name));
-  if (stats.estimatedHours !== undefined && stats.agentSplit[0]) stats.funLines.push(`You spent ${stats.estimatedHours} estimated hours with your coding agents this year`);
+  const time = stats.estimatedHours === undefined ? undefined : estimatedTime(stats.estimatedHours);
+  if (time && stats.agentSplit[0]) stats.funLines.push(`You spent ${time} with your coding agents this year`);
   if (stats.longestStreak !== undefined) stats.funLines.push(`Your longest streak: ${stats.longestStreak} days`);
   if (stats.topMonth) stats.funLines.push(`Most played month: ${stats.topMonth}`);
   return stats;

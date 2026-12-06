@@ -21,6 +21,17 @@ export function headlineLines(persona?: string, stats?: Stats): [string, string]
   return variants[stats ? hash % variants.length : 0]!;
 }
 export const heroNumber = (n: number): string => Math.round(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+/** The headline figure: whole hours, minutes under one hour, and sessions when no time was recorded or it rounds to nothing. */
+export function heroStat(stats: Pick<Stats, 'estimatedHours' | 'totalSessions'>): { value: number; unit: 'hour' | 'minute' | 'session' } {
+  const hours = stats.estimatedHours ?? 0, minutes = Math.round(hours * 60);
+  if (hours >= 1) return { value: Math.round(hours), unit: 'hour' };
+  return minutes > 0 ? { value: minutes, unit: 'minute' } : { value: stats.totalSessions, unit: 'session' };
+}
+/** Time in words, such as "24 estimated minutes"; undefined when it rounds to nothing. */
+export function estimatedTime(hours: number): string | undefined {
+  const minutes = Math.round(hours * 60);
+  return hours >= 1 ? `${hours} ${plural(hours, 'estimated hour')}` : minutes > 0 ? `${minutes} ${plural(minutes, 'estimated minute')}` : undefined;
+}
 export const plural = (n: number, word: string): string => n === 1 ? word : `${word}${word === word.toUpperCase() ? 'S' : 's'}`;
 export function cardDisclosure(stats: Pick<Stats, 'totalTokens' | 'selfReported'> & Partial<Pick<Stats, 'partialTokens'>>): string {
   return [stats.totalTokens !== undefined ? stats.selfReported ? '¹ Cache inclusion not verified.' : '¹ Cache reads excluded.' : '', stats.partialTokens ? 'Partial logs.' : '', stats.selfReported ? 'Includes self-reported totals.' : ''].filter(Boolean).join(' ');

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { SERIF_FONT } from '../src/font.js';
 import { runInNewContext } from 'node:vm';
 import { Resvg } from '@resvg/resvg-js';
-import { cardDisclosure, modelRing, BUILD_PALETTE } from '../src/design.js';
+import { cardDisclosure, estimatedTime, heroStat, modelRing, BUILD_PALETTE } from '../src/design.js';
 import { AGENT_LOGOS, agentLogo } from '../src/agent-logos.js';
 import { modelLogo } from '../src/model-logos.js';
 import { publishedPage, landingPage } from '../src/pages.js';
@@ -103,4 +103,15 @@ test('a one-session report uses singular counts in the hero, streak and tracklis
   assert.match(html, />1 session<\/span>/);
   assert.match(html, /class="label">SESSION<\/div>/);
   assert.doesNotMatch(html, /1 sessions|1 <em>days/);
+});
+test('headline figure switches from hours to minutes to sessions', () => {
+  assert.deepEqual(heroStat({ estimatedHours: 445.6, totalSessions: 9 }), { value: 446, unit: 'hour' });
+  assert.deepEqual(heroStat({ estimatedHours: 1, totalSessions: 9 }), { value: 1, unit: 'hour' });
+  assert.deepEqual(heroStat({ estimatedHours: 0.9, totalSessions: 9 }), { value: 54, unit: 'minute' });
+  assert.deepEqual(heroStat({ estimatedHours: 0, totalSessions: 9 }), { value: 9, unit: 'session' });
+  assert.deepEqual(heroStat({ totalSessions: 9 }), { value: 9, unit: 'session' });
+  assert.equal(estimatedTime(1.3), '1.3 estimated hours');
+  assert.equal(estimatedTime(1), '1 estimated hour');
+  assert.equal(estimatedTime(0.4), '24 estimated minutes');
+  assert.equal(estimatedTime(0), undefined);
 });

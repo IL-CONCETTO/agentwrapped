@@ -15,6 +15,7 @@ import { localPage } from './pages.js';
 import type { Stats } from './types.js';
 import { GENRE_NAMES } from './categories.js';
 import { modelExtremes } from './models.js';
+import { estimatedTime } from './design.js';
 
 const HELP = `${APP_NAME} — your year with coding agents, counted locally
 
@@ -40,7 +41,8 @@ Publishing is optional; AGENTWRAPPED_URL overrides the hosted share service.
 export function summary(s: Stats): string {
   const out = [`${s.year} / ${s.totalSessions} sessions${s.selfReported ? ' (includes self-reported totals)' : ''}`];
   if (s.totalPrompts !== undefined) out.push(`${s.totalPrompts} prompts`);
-  if (s.estimatedHours !== undefined) out.push(`${s.estimatedHours} estimated hours${s.partialHours ? ' (partial logs)' : ''}`);
+  const time = s.estimatedHours === undefined ? undefined : estimatedTime(s.estimatedHours);
+  if (time) out.push(`${time}${s.partialHours ? ' (partial logs)' : ''}`);
   if (s.totalTokens !== undefined) out.push(`Tokenmaxxing: ${s.totalTokens.toLocaleString('en-US')} tokens${s.partialTokens ? ' (partial logs)' : ''} — ${s.selfReported ? 'includes self-reported totals; cache inclusion not verified' : 'cache reads excluded'}`);
   if (s.cacheReadTokens) out.push(`${s.cacheReadTokens.toLocaleString('en-US')} cache-read tokens (separate)`);
   const { most, least } = modelExtremes(s.modelUsage);
