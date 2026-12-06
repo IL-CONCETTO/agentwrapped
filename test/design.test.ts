@@ -97,7 +97,7 @@ test('pages keep final stats server-rendered, animations optional, inline assets
   assert.doesNotMatch(html, /<script[^>]+src=|https:\/\/fonts\./);
 });
 test('landing footer link points at the public npm page, not the private repo', async () => {
-  const html = await landingPage().text();
+  const html = await landingPage('https://wrapped.test').text();
   assert.match(html, /<a class="download" href="https:\/\/www\.npmjs\.com\/package\/agentwrapped-cli">Source &amp; privacy details/);
   assert.doesNotMatch(html, /github\.com/);
 });
