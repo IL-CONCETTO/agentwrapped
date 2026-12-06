@@ -46,6 +46,8 @@ export function summary(s: Stats): string {
   if (s.totalTokens !== undefined) out.push(`Tokenmaxxing: ${s.totalTokens.toLocaleString('en-US')} tokens${s.partialTokens ? ' (partial logs)' : ''} — ${s.selfReported ? 'includes self-reported totals; cache inclusion not verified' : 'cache reads excluded'}`);
   for (const [key, label] of [['toolCalls', 'tool calls'], ['agentRuns', 'agent runs'], ['compactions', 'context compactions']] as const) if (s[key] !== undefined) out.push(`${s[key].toLocaleString('en-US')} ${s[key] === 1 ? label.slice(0, -1) : label}${s.partialActivity?.includes(key) ? ' (partial logs)' : ''}`);
   if (s.cacheReadTokens) out.push(`${s.cacheReadTokens.toLocaleString('en-US')} cache-read tokens (separate)`);
+  if (s.apiCost) out.push(`API equivalent cost: $${s.apiCost.usd.toFixed(2)}${s.apiCost.partial ? ' (partial)' : ''} — list prices as of ${s.apiCost.pricedAt}, not what you paid`);
+  if (s.cacheHit) out.push(`Cache hit rate: ${s.cacheHit.percent}%${s.cacheHit.partial ? ' (partial: only sessions that record cache reads)' : ''}`);
   const { most, least } = modelExtremes(s.modelUsage);
   if (most.length) out.push(`${most.length > 1 ? 'Joint most-used models' : 'Most-used model'}: ${most.map(m => m.name).join(', ')} / ${most[0]!.tokens.toLocaleString('en-US')} recorded tokens${most.length > 1 ? ' each' : ''}`);
   if (least.length) out.push(`${least.length > 1 ? 'Joint least-used models' : 'Least-used model'}: ${least.map(m => m.name).join(', ')} / ${least[0]!.tokens.toLocaleString('en-US')} recorded tokens${least.length > 1 ? ' each' : ''}`);

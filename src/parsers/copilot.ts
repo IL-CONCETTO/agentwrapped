@@ -2,7 +2,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
 import type { Parser } from '../types.js';
-import { addEvent, date, diagnostics, exists, finishSession, jsonLines, newSession, num, setProject, walk } from './shared.js';
+import { addEvent, addUsage, date, diagnostics, exists, finishSession, jsonLines, newSession, num, setProject, walk } from './shared.js';
 
 interface Usage { input: number; output: number; cacheRead: number }
 
@@ -43,6 +43,7 @@ export function copilotParser(root = process.env.COPILOT_HOME || path.join(os.ho
         for (const [name, u] of usage) {
           s.inputTokens += u.input; s.outputTokens += u.output; s.cacheReadTokens = (s.cacheReadTokens ?? 0) + u.cacheRead;
           s.models[name] = u.input + u.output; s.tokensKnown = true;
+          addUsage(s, name, u.input, u.output, u.cacheRead);
         }
         finishSession(s);
         yield s;

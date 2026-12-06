@@ -2,7 +2,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
 import type { Parser, Session } from '../types.js';
-import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
+import { addEvent, addUsage, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
 
 const TOOL_CALLS = new Set(['function_call', 'local_shell_call', 'custom_tool_call', 'tool_search_call', 'web_search_call', 'image_generation_call']);
 /** A fork's rollout can repeat its parent's records, so its counts stay unknown rather than counted twice. */
@@ -60,7 +60,7 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
               const output = Math.max(0, nextOut - totalOut);
               s.inputTokens += input; s.outputTokens += output;
               s.cacheReadTokens = (s.cacheReadTokens ?? 0) + Math.max(0, nextCache - totalCache);
-              if (model !== 'unknown') lastModels[model] = (lastModels[model] ?? 0) + input + output;
+              if (model !== 'unknown') { lastModels[model] = (lastModels[model] ?? 0) + input + output; addUsage(s, model, input, output, Math.max(0, nextCache - totalCache)); }
               s.tokensKnown = true;
             }
             totalIn = nextIn; totalOut = nextOut; totalCache = nextCache;
