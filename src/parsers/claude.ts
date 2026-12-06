@@ -2,7 +2,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
 import type { Parser, Session } from '../types.js';
-import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
+import { addEvent, addUsage, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
 
 export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude'), 'projects')): Parser {
   const diag = diagnostics();
@@ -54,6 +54,7 @@ export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? p
             s.inputTokens += input; s.outputTokens += output;
             s.cacheReadTokens = (s.cacheReadTokens ?? 0) + num(usage.cache_read_input_tokens);
             if (typeof row.message.model === 'string') s.models[row.message.model] = (s.models[row.message.model] ?? 0) + input + output;
+            addUsage(s, row.message.model, num(usage.input_tokens), output, num(usage.cache_read_input_tokens), num(usage.cache_creation_input_tokens));
           }
         }
       }

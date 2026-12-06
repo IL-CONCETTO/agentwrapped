@@ -3,6 +3,7 @@ import { BUCKETS, dominantGenre } from './categories.js';
 import { enrichStory, type StorySession } from './story.js';
 import { modelName } from './models.js';
 import { estimatedTime } from './design.js';
+import { listPrice, PRICES_DATE } from './prices.js';
 
 export const GAP_MS = 15 * 60 * 1000;
 export const WINDOW_MS = 5 * 60 * 1000;
@@ -58,6 +59,7 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   const windows = new Map<number, number>();
   let runMs = 0, untimed = 0, unprompted = 0;
   let ms = 0, inputTokens = 0, outputTokens = 0, reportedTokens = 0, hasCombinedTokens = false, cache = 0, totalSessions = 0, prompts = 0, knownTimes = 0, knownTokens = 0, knownPrompts = 0, manualDays = 0;
+  let cost = 0, pricedTokens = 0, cachedInput = 0, cachedReads = 0, cacheRecords = 0;
   for (const s of sessions) {
     const count = s.reportedSessions ?? 1;
     const covered = coverage.get(s.agent) ?? { agent: s.agent, records: 0, timedRecords: 0, tokenRecords: 0 };
@@ -67,6 +69,12 @@ export function computeStats(input: Session[], year: number, showProjects = fals
     if (s.reportedTokens !== undefined) { reportedTokens += s.reportedTokens; hasCombinedTokens = true; knownTokens++; }
     else if (s.tokensKnown !== false) { inputTokens += s.inputTokens; outputTokens += s.outputTokens; knownTokens++; }
     cache += s.cacheReadTokens ?? 0;
+    // Only sessions that record cache reads enter the rate; an agent that never logs them is not a 0% hit rate.
+    if (s.cacheReadTokens !== undefined && s.reportedTokens === undefined && s.tokensKnown !== false) { cachedInput += s.inputTokens; cachedReads += s.cacheReadTokens; cacheRecords++; }
+    if (!s.selfReported) for (const [model, usage] of Object.entries(s.usage ?? {})) {
+      const usd = listPrice(model, usage);
+      if (usd !== undefined) { cost += usd; pricedTokens += usage.input + usage.output + usage.cacheWrite; }
+    }
     if (s.project && showProjects) projects[s.project] = (projects[s.project] ?? 0) + count;
     const category = s.topicHint && Object.hasOwn(categories, s.topicHint) ? s.topicHint : 'other';
     categories[category]!++;
@@ -125,6 +133,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   if (cache) stats.cacheReadTokens = cache;
   if (windows.size) stats.parallel = { peak: Math.max(...windows.values()), hours: round([...windows.values()].filter(n => n >= 2).length * WINDOW_MS / 3600000), partial: untimed > 0 };
   if (runMs >= 60000) stats.autonomousRun = { minutes: Math.round(runMs / 60000), partial: unprompted > 0 };
+  if (pricedTokens) stats.apiCost = { usd: Math.round(cost * 100) / 100, partial: stats.partialTokens || hasCombinedTokens || pricedTokens < inputTokens + outputTokens, pricedAt: PRICES_DATE };
+  if (cachedReads + cachedInput) stats.cacheHit = { percent: round(cachedReads / (cachedReads + cachedInput) * 100), partial: cacheRecords < knownTokens };
   if (knownTimes) stats.estimatedHours = round(ms / 3600000);
   // We cannot know whether a manual total overlaps another agent's active days.
   if (days.size && !stats.selfReported) stats.activeDays = days.size;

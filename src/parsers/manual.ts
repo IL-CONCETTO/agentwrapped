@@ -32,6 +32,9 @@ export async function importSessions(file: string): Promise<Session[]> {
     if (r.project !== undefined) { if (!safeName(r.project)) throw new Error('Invalid project name in import'); s.project = r.project; }
     if (typeof r.topicHint === 'string') s.topicHint = categorize(r.topicHint);
     if (r.cacheReadTokens !== undefined) s.cacheReadTokens = number(r.cacheReadTokens, 'cacheReadTokens');
+    // The import format has no per-model split, so only a session whose one model accounts for every token is attributed.
+    const [only, ...others] = Object.keys(models);
+    if (only && !others.length && s.tokensKnown && !s.selfReported && models[only] === s.inputTokens + s.outputTokens) s.usage = { [only]: { input: s.inputTokens, output: s.outputTokens, cacheRead: s.cacheReadTokens ?? 0, cacheWrite: 0 } };
     if (r.reportedSessions !== undefined) s.reportedSessions = Math.floor(number(r.reportedSessions, 'reportedSessions'));
     if (r.reportedActiveDays !== undefined) s.reportedActiveDays = Math.floor(number(r.reportedActiveDays, 'reportedActiveDays'));
     if (r.reportedTokens !== undefined) s.reportedTokens = number(r.reportedTokens, 'reportedTokens');

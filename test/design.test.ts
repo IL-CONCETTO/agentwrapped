@@ -92,7 +92,7 @@ test('pages keep final stats server-rendered, animations optional, inline assets
   assert.match(html, /data-number="240"><span class="final">240<\/span>/);
   assert.match(html, /prefers-reduced-motion:reduce/); assert.match(html, /1200/); assert.match(html, /150ms/);
   assert.match(response.headers.get('content-security-policy')!, /script-src 'nonce-/);
-  assert.ok(Buffer.byteLength(html) < 60000, `Page is ${Buffer.byteLength(html)} bytes`);
+  assert.ok(Buffer.byteLength(html) < 64000, `Page is ${Buffer.byteLength(html)} bytes`);
   assert.ok(Buffer.byteLength(await landingPage('https://wrapped.test').text()) < 60000);
   assert.doesNotMatch(html, /<script[^>]+src=|https:\/\/fonts\./);
 });

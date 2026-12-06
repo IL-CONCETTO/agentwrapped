@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { categorize } from '../categories.js';
 import type { Parser } from '../types.js';
 import { opencodeParser } from './opencode.js';
-import { addEvent, date, diagnostics, editorDataRoots, exists, finishSession, milliseconds, newSession, num, walk } from './shared.js';
+import { addEvent, addUsage, date, diagnostics, editorDataRoots, exists, finishSession, milliseconds, newSession, num, walk } from './shared.js';
 
 const EDITORS = ['Code', 'Code - Insiders', 'VSCodium', 'Cursor', 'Windsurf'];
 /** Cline and its forks share one task layout: `<globalStorage>/<extension>/tasks/<task>/ui_messages.json`. */
@@ -64,6 +64,7 @@ export function clineParser(name: string, roots: string[], sessionRoots: string[
           const input = num(request.tokensIn) + num(request.cacheWrites), output = num(request.tokensOut);
           s.inputTokens += input; s.outputTokens += output; s.cacheReadTokens = (s.cacheReadTokens ?? 0) + num(request.cacheReads); s.tokensKnown = true;
           if (typeof model === 'string' && model) s.models[model] = (s.models[model] ?? 0) + input + output;
+          addUsage(s, model, num(request.tokensIn), output, num(request.cacheReads), num(request.cacheWrites));
         }
         if (s.events!.length) { finishSession(s); yield s; }
       }
@@ -89,7 +90,7 @@ export function clineParser(name: string, roots: string[], sessionRoots: string[
           // inputTokens include cache reads here; report those separately like every other reader.
           const input = Math.max(0, num(u.inputTokens) - num(u.cacheReadTokens)), output = num(u.outputTokens);
           s.inputTokens += input; s.outputTokens += output; s.cacheReadTokens = (s.cacheReadTokens ?? 0) + num(u.cacheReadTokens); s.tokensKnown = true;
-          if (named) s.models[model] = (s.models[model] ?? 0) + input + output;
+          if (named) { s.models[model] = (s.models[model] ?? 0) + input + output; addUsage(s, model, input, output, num(u.cacheReadTokens)); }
         }
         if (s.events!.length) { finishSession(s); yield s; }
       }
