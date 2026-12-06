@@ -9,7 +9,7 @@
     "models": {
       "claude-sonnet-4-5": 35738
     },
-    "promptCount": 4,
+    "promptCount": 212,
     "project": "private-orbit",
     "topicHint": "fix a fictional bug",
     "manners": {
@@ -89,7 +89,7 @@
     "models": {
       "gpt-5-codex": 44428
     },
-    "promptCount": 9,
+    "promptCount": 96,
     "project": "private-atlas",
     "topicHint": "add a feature",
     "manners": {
