@@ -3,7 +3,7 @@ import os from 'node:os';
 import { lstat } from 'node:fs/promises';
 import type { Parser, Session } from '../types.js';
 import { categorize } from '../categories.js';
-import { date, diagnostics, exists, lines, newSession, setProject, walk } from './shared.js';
+import { addUsage, date, diagnostics, exists, lines, newSession, setProject, walk } from './shared.js';
 
 export function aiderRoots(extra: string[] = []): string[] {
   const roots = [...extra, ...['code', 'projects', 'dev', 'src', 'Documents'].map(n => path.join(os.homedir(), n))];
@@ -55,6 +55,7 @@ export function aiderParser(roots = aiderRoots(), cwd = process.cwd()): Parser {
               s.inputTokens += input; s.outputTokens += output; s.tokensKnown = true;
               const tokenModel = ambiguousModels ? 'unknown' : model;
               if (tokenModel) s.models[tokenModel] = (s.models[tokenModel] ?? 0) + input + output;
+              if (!ambiguousModels) addUsage(s, model, input, output);
             }
           }
         }
