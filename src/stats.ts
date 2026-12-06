@@ -124,6 +124,7 @@ export function computeStats(input: Session[], year: number, showProjects = fals
       }
     } else if (s.timeKnown !== false) months[s.start.getMonth()]!.ms += duration;
   }
+  const activity = (['toolCalls', 'agentRuns', 'compactions'] as const).map(key => ({ key, known: sessions.filter(s => s[key] !== undefined) }));
   const stats: Stats = {
     year, totalSessions, modelSplit: split(modelCounts).slice(0, 3), agentSplit: split(agents), categories, funLines: [],
     selfReported: sessions.some(s => s.selfReported), partialTokens: knownTokens < sessions.length, partialHours: knownTimes < sessions.length,
@@ -142,6 +143,10 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   const cached = [...cacheByAgent.values()].filter(c => c.reads > 0);
   const total = (key: 'input' | 'reads' | 'records') => cached.reduce((n, c) => n + c[key], 0);
   if (cached.length) stats.cacheHit = { percent: round(total('reads') / (total('reads') + total('input')) * 100), partial: total('records') < knownTokens };
+  // A count some logs lack is partial; one no log holds stays absent, not zero.
+  for (const { key, known } of activity) if (known.length) stats[key] = known.reduce((sum, s) => sum + s[key]!, 0);
+  const partialActivity = activity.filter(a => a.known.length && a.known.length < sessions.length).map(a => a.key);
+  if (partialActivity.length) stats.partialActivity = partialActivity;
   if (knownTimes) stats.estimatedHours = round(ms / 3600000);
   // We cannot know whether a manual total overlaps another agent's active days.
   if (days.size && !stats.selfReported) stats.activeDays = days.size;
