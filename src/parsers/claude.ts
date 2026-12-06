@@ -49,7 +49,7 @@ export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? p
           if (key) seen.add(key);
           const s = current ?? newSession('Claude Code', id, ts);
           sessions.set(id, s);
-          addEvent(s, ts);
+          addEvent(s, ts, user);
           setProject(s, row.cwd);
           if (user) {
             s.promptCount++;

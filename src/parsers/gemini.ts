@@ -81,7 +81,7 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
         const s = Object.assign(newSession('Gemini CLI', id, start), project, { toolCalls: 0 });
         for (const row of messages.values()) {
           if (!row.timestamp || row.timestamp.getFullYear() !== year) continue;
-          addEvent(s, row.timestamp);
+          addEvent(s, row.timestamp, row.type === 'user');
           if (row.type === 'user') { s.promptCount++; s.topicHint ??= row.topic; }
           else {
             s.toolCalls! += row.tools;

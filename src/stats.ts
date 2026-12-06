@@ -1,10 +1,11 @@
-import type { Session, Split, Stats } from './types.js';
+import type { Event, Session, Split, Stats } from './types.js';
 import { BUCKETS, dominantGenre } from './categories.js';
 import { enrichStory, type StorySession } from './story.js';
 import { modelName } from './models.js';
 import { estimatedTime } from './design.js';
 
 export const GAP_MS = 15 * 60 * 1000;
+export const WINDOW_MS = 5 * 60 * 1000;
 const dayKey = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const round = (n: number): number => Math.round(n * 10) / 10;
 export function activeTime(timestamps: Date[], year?: number): number {
@@ -30,6 +31,18 @@ export function modelFamily(model: string): string {
   if (/gemini/i.test(model)) return 'Gemini';
   return 'Other';
 }
+/** Longest stretch of agent events after one prompt, ended by the next prompt or a gap over 15 minutes. */
+export function longestRun(events: Event[]): number {
+  let best = 0, start: number | undefined, last = 0;
+  for (const event of events) {
+    const at = +event.timestamp;
+    if (event.prompt) { start = last = at; continue; }
+    if (start === undefined) continue;
+    if (at - last > GAP_MS) { start = undefined; continue; }
+    last = at; best = Math.max(best, last - start);
+  }
+  return best;
+}
 function split(counts: Record<string, number>): Split[] {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, count]) => ({ name, count, percent: round(count / total * 100) }));
@@ -42,6 +55,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   const dow = Array<number>(7).fill(0), hours = Array<number>(24).fill(0);
   const story: StorySession[] = [];
   const namedModels = new Map<string, number>();
+  const windows = new Map<number, number>();
+  let runMs = 0, untimed = 0, unprompted = 0;
   let ms = 0, inputTokens = 0, outputTokens = 0, reportedTokens = 0, hasCombinedTokens = false, cache = 0, totalSessions = 0, prompts = 0, knownTimes = 0, knownTokens = 0, knownPrompts = 0, manualDays = 0;
   for (const s of sessions) {
     const count = s.reportedSessions ?? 1;
@@ -61,7 +76,13 @@ export function computeStats(input: Session[], year: number, showProjects = fals
       const name = modelName(raw);
       if (name && tokens > 0 && Number.isFinite(tokens)) namedModels.set(name, (namedModels.get(name) ?? 0) + tokens);
     }
-    const events = s.events?.map(e => e.timestamp).filter(d => d.getFullYear() === year).sort((a, b) => +a - +b);
+    const inYear = s.events?.filter(e => e.timestamp.getFullYear() === year).sort((a, b) => +a.timestamp - +b.timestamp);
+    const events = inYear?.map(e => e.timestamp);
+    // A session without timestamps, or without a marked prompt, is missing data rather than idle.
+    if (!events?.length) untimed++;
+    else for (const window of new Set(events.map(d => Math.floor(+d / WINDOW_MS)))) windows.set(window, (windows.get(window) ?? 0) + 1);
+    if (inYear?.some(e => e.prompt)) runMs = Math.max(runMs, longestRun(inYear));
+    else unprompted++;
     const duration = events ? activeTime(events, year) : s.activeMs;
     if (s.timeKnown !== false) { ms += duration; knownTimes++; }
     if (s.selfReported) { manualDays = Math.max(manualDays, s.reportedActiveDays ?? 0); continue; }
@@ -103,6 +124,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
     if (!hasCombinedTokens) { stats.inputTokens = inputTokens; stats.outputTokens = outputTokens; }
   }
   if (cache) stats.cacheReadTokens = cache;
+  if (windows.size) stats.parallel = { peak: Math.max(...windows.values()), hours: round([...windows.values()].filter(n => n >= 2).length * WINDOW_MS / 3600000), partial: untimed > 0 };
+  if (runMs >= 60000) stats.autonomousRun = { minutes: Math.round(runMs / 60000), partial: unprompted > 0 };
   // A count some logs lack is partial; one no log holds stays absent, not zero.
   for (const { key, known } of activity) if (known.length) stats[key] = known.reduce((sum, s) => sum + s[key]!, 0);
   const partialActivity = activity.filter(a => a.known.length && a.known.length < sessions.length).map(a => a.key);

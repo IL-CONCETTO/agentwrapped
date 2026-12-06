@@ -1,4 +1,5 @@
-export interface Event { timestamp: Date }
+/** `prompt` marks a person's turn; only the flag is kept, never the text. */
+export interface Event { timestamp: Date; prompt?: boolean }
 
 export interface Session {
   agent: string;
@@ -68,6 +69,10 @@ export interface Stats {
   eras?: Era[];
   eraLine?: string;
   modelsTried?: number;
+  /** Most sessions with an event in one 5-minute window, and the hours of windows holding two or more. */
+  parallel?: { peak: number; hours: number; partial: boolean };
+  /** Longest stretch of agent events after one prompt, with no gap over 15 minutes. */
+  autonomousRun?: { minutes: number; partial: boolean };
   excludedBackgroundSessions?: number;
   coverage?: { agent: string; records: number; timedRecords: number; tokenRecords: number }[];
   category?: string;
