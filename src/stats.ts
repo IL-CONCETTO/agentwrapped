@@ -3,6 +3,7 @@ import { BUCKETS, dominantGenre } from './categories.js';
 import { enrichStory, type StorySession } from './story.js';
 import { modelName } from './models.js';
 import { estimatedTime } from './design.js';
+import { addTally } from './phrases.js';
 import { listPrice, PRICES_DATE } from './prices.js';
 
 export const GAP_MS = 15 * 60 * 1000;
@@ -56,6 +57,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   const dow = Array<number>(7).fill(0), hours = Array<number>(24).fill(0);
   const story: StorySession[] = [];
   const namedModels = new Map<string, number>();
+  let manners: Session['manners'], agreement: Session['agreement'];
+  const promptReaders = new Set<string>(), replyReaders = new Set<string>();
   const windows = new Map<number, number>();
   let runMs = 0, untimed = 0, unprompted = 0;
   let ms = 0, inputTokens = 0, outputTokens = 0, reportedTokens = 0, hasCombinedTokens = false, cache = 0, totalSessions = 0, prompts = 0, knownTimes = 0, knownTokens = 0, knownPrompts = 0, manualDays = 0;
@@ -70,6 +73,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
     if (s.reportedTokens !== undefined) { reportedTokens += s.reportedTokens; hasCombinedTokens = true; knownTokens++; }
     else if (s.tokensKnown !== false) { inputTokens += s.inputTokens; outputTokens += s.outputTokens; knownTokens++; }
     cache += s.cacheReadTokens ?? 0;
+    if (s.manners?.prompts) { manners = addTally(manners, s.manners); promptReaders.add(s.agent); }
+    if (s.agreement?.replies) { agreement = addTally(agreement, s.agreement); replyReaders.add(s.agent); }
     if (s.cacheReadTokens !== undefined && s.reportedTokens === undefined && s.tokensKnown !== false) {
       const c = cacheByAgent.get(s.agent) ?? { input: 0, reads: 0, records: 0 };
       c.input += s.inputTokens; c.reads += s.cacheReadTokens; c.records++;
@@ -163,6 +168,9 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   }
   if (showProjects && Object.keys(projects).length) stats.topProjects = Object.entries(projects).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5).map(([name, sessions]) => ({ name: name.replace(/[\x00-\x1f<>\\/]/g, '').slice(0, 60) || 'Unnamed project', sessions }));
   stats.category = dominantGenre(categories);
+  // An agent whose logs gave no text to match is unknown, not zero; with none at all the stat stays hidden.
+  if (manners) stats.manners = { ...manners, partial: promptReaders.size < coverage.size };
+  if (agreement) stats.agreement = { ...agreement, partial: replyReaders.size < coverage.size };
   enrichStory(stats, story);
   // Never truncate a ranking and accidentally label a top-N model the least-used.
   if (namedModels.size && namedModels.size <= 128) stats.modelUsage = [...namedModels].map(([name, tokens]) => ({ name, tokens })).sort((a, b) => b.tokens - a.tokens || a.name.localeCompare(b.name));

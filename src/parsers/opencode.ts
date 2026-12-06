@@ -1,6 +1,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
+import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser, Session } from '../types.js';
 import { addEvent, addUsage, diagnostics, exists, finishSession, jsonObject, milliseconds, newSession, num, setProject, walk } from './shared.js';
 
@@ -11,7 +12,7 @@ export function opencodeRoots(home = os.homedir(), env: NodeJS.ProcessEnv = proc
   return [...new Set(roots)];
 }
 const safeID = (id: unknown): id is string => typeof id === 'string' && /^[\w-]{1,200}$/.test(id);
-const userText = (parts: any[]): string | undefined => {
+const partsText = (parts: any[]): string | undefined => {
   const text = parts.filter(p => p?.type === 'text' && !p.synthetic && !p.ignored).map(p => typeof p.text === 'string' ? p.text : '').join(' ');
   return !text && parts.some(p => p?.synthetic) ? undefined : text;
 };
@@ -44,7 +45,8 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
     if (role === 'compaction') return;
     if (ts.getFullYear() === year) {
       if (role !== 'user' || text !== undefined) addEvent(s, ts, role === 'user');
-      if (role === 'user' && text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); }
+      if (role === 'user' && text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); s.manners = addTally(s.manners, promptTally(text)); }
+      if (role === 'assistant' && text !== undefined) s.agreement = addTally(s.agreement, replyTally(text));
       const model = role === 'assistant' ? row.modelID ?? row.model?.id : undefined;
       if (typeof model === 'string') s.models[model] ??= 0;
       if (role === 'assistant' && row.tokens && (typeof row.tokens.input === 'number' || typeof row.tokens.output === 'number')) {
@@ -92,7 +94,8 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
                 row.type ??= stored.type; row.time ??= { created: stored.time_created };
                 let text: string | undefined;
                 const parts = readParts ? (readParts.all(stored.id) as { data: string }[]).map(p => parseData(p.data)).filter(Boolean) : [];
-                if ((row.role ?? row.type) === 'user') text = version === 2 ? typeof row.text === 'string' ? row.text : '' : userText(parts);
+                if (version === 2) text = typeof row.text === 'string' ? row.text : (row.role ?? row.type) === 'user' ? '' : undefined;
+                else text = partsText(parts);
                 message(s, row, year, text, parts);
               }
               if (s.events!.length) { finishSession(s); yield s; }
@@ -118,7 +121,7 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
           const files: string[] = [];
           for await (const partFile of walk(path.join(root, 'storage', 'part', row.id), n => n.endsWith('.json'), 0)) files.push(partFile);
           for (const partFile of files.sort()) { const part = await jsonObject(partFile, diag); if (part) parts.push(part); }
-          message(s, row, year, row.role === 'user' ? userText(parts) : undefined, parts);
+          message(s, row, year, row.role === 'user' || row.role === 'assistant' ? partsText(parts) : undefined, parts);
         }
         if (s.events!.length) { finishSession(s); yield s; }
       }

@@ -166,6 +166,7 @@ em,.serif{font-family:Instrument,Georgia,serif;font-weight:400;letter-spacing:-.
 .models-tried{display:flex;align-items:center;gap:50px;border-bottom:1px solid var(--ink)}
 .models-number{font-size:clamp(120px,18vw,260px);line-height:.9;font-weight:800;letter-spacing:-.09em;color:var(--orange)}
 .models-tried h2{max-width:650px;margin:0}
+.models-tried .small{max-width:560px;margin:20px 0 0}
 .wildcard-section{padding:65px 56px;background:var(--ink);color:var(--paper)}
 .wildcard-section .label{color:var(--acid)}
 .wildcard{font:clamp(38px,5.7vw,86px)/1.05 Instrument,Georgia,serif;letter-spacing:-.03em;max-width:1100px;margin:34px 0 0}

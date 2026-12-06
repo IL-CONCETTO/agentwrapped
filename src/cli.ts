@@ -15,7 +15,7 @@ import { localPage } from './pages.js';
 import type { Stats } from './types.js';
 import { GENRE_NAMES } from './categories.js';
 import { modelExtremes } from './models.js';
-import { estimatedTime, runLength } from './design.js';
+import { estimatedTime, mannersScore, plural, runLength } from './design.js';
 
 const HELP = `${APP_NAME} — your year with coding agents, counted locally
 
@@ -53,6 +53,8 @@ export function summary(s: Stats): string {
   if (least.length) out.push(`${least.length > 1 ? 'Joint least-used models' : 'Least-used model'}: ${least.map(m => m.name).join(', ')} / ${least[0]!.tokens.toLocaleString('en-US')} recorded tokens${least.length > 1 ? ' each' : ''}`);
   if (most.length && !least.length) out.push(s.modelUsage!.length === 1 ? 'Only one named model has recorded token usage; no least-used comparison.' : 'All named models with recorded token usage are tied.');
   if (most.length) out.push('Model ranking uses recorded non-cache tokens only; missing usage is not zero.');
+  if (s.agreement) out.push(`"You're absolutely right!": ${s.agreement.count} ${plural(s.agreement.count, 'time')} in ${s.agreement.replies.toLocaleString('en-US')} agent replies read${s.agreement.partial ? ' (partial: some agents record no reply text)' : ''}`);
+  if (s.manners) { const score = mannersScore(s.manners); out.push(`Swear jar: ${s.manners.swears} ${plural(s.manners.swears, 'swear')} (${score.swears} per 100 prompts) / Politeness: ${score.polite} per 100 prompts (${s.manners.please} please, ${s.manners.thanks} thanks) in ${s.manners.prompts.toLocaleString('en-US')} prompts read${s.manners.partial ? ' (partial: some agents record no prompt text)' : ''}`); }
   if (s.activeDays !== undefined) out.push(`${s.activeDays} active days${s.selfReported ? ' (self-reported)' : ''}`);
   if (s.persona) out.push(s.persona);
   if (s.modelSplit[0]) out.push(`Your top artist: ${s.modelSplit[0].name} ${s.modelSplit[0].percent}%`);

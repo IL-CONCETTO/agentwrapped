@@ -1,6 +1,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
+import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser } from '../types.js';
 import { addEvent, addUsage, date, diagnostics, exists, finishSession, jsonLines, newSession, num, setProject, walk } from './shared.js';
 
@@ -37,7 +38,8 @@ export function copilotParser(root = process.env.COPILOT_HOME || path.join(os.ho
           // Sub-agent rows carry agentId; they are not the person's own turns.
           if (row.agentId || !/^(?:user|assistant|tool)\./.test(row.type)) continue;
           addEvent(s, ts, row.type === 'user.message');
-          if (row.type === 'user.message') { s.promptCount++; if (typeof data.content === 'string') s.topicHint ??= categorize(data.content); }
+          if (row.type === 'user.message') { s.promptCount++; if (typeof data.content === 'string') { s.topicHint ??= categorize(data.content); s.manners = addTally(s.manners, promptTally(data.content)); } }
+          if (row.type === 'assistant.message' && typeof data.content === 'string') s.agreement = addTally(s.agreement, replyTally(data.content));
         }
         if (!s.events!.length) continue;
         for (const [name, u] of usage) {

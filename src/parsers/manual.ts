@@ -39,6 +39,9 @@ export async function importSessions(file: string): Promise<Session[]> {
     if (r.reportedSessions !== undefined) s.reportedSessions = Math.floor(number(r.reportedSessions, 'reportedSessions'));
     if (r.reportedActiveDays !== undefined) s.reportedActiveDays = Math.floor(number(r.reportedActiveDays, 'reportedActiveDays'));
     if (r.reportedTokens !== undefined) s.reportedTokens = number(r.reportedTokens, 'reportedTokens');
+    const whole = (v: unknown, name: string) => Math.floor(number(v, name));
+    if (r.manners !== undefined) s.manners = { prompts: whole(r.manners?.prompts, 'manners'), swears: whole(r.manners.swears, 'manners'), please: whole(r.manners.please, 'manners'), thanks: whole(r.manners.thanks, 'manners') };
+    if (r.agreement !== undefined) s.agreement = { replies: whole(r.agreement?.replies, 'agreement'), count: whole(r.agreement.count, 'agreement') };
     if (r.events !== undefined) {
       if (!Array.isArray(r.events)) throw new Error('Invalid events in import');
       s.events = r.events.map((e: any) => { const timestamp = importDate(typeof e === 'string' ? e : e?.timestamp); if (!Number.isFinite(+timestamp)) throw new Error('Invalid event date in import'); return e?.prompt === true ? { timestamp, prompt: true } : { timestamp }; });

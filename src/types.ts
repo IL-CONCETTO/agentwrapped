@@ -1,5 +1,9 @@
 /** `prompt` marks a person's turn; only the flag is kept, never the text. */
 export interface Event { timestamp: Date; prompt?: boolean }
+/** Fixed-list match totals over the prompts whose text was read. */
+export interface Manners { prompts: number; swears: number; please: number; thanks: number }
+/** "You're absolutely right" matches over the agent replies whose text was read. */
+export interface Agreement { replies: number; count: number }
 /** One model's tokens by kind; `input` excludes cache reads and cache writes. */
 export interface TokenUsage { input: number; output: number; cacheRead: number; cacheWrite: number }
 
@@ -30,6 +34,9 @@ export interface Session {
   reportedActiveDays?: number;
   reportedTokens?: number;
   promptsKnown?: boolean;
+  /** Totals only. Parsers discard prompt and reply text as soon as it is matched. */
+  manners?: Manners;
+  agreement?: Agreement;
   /** Counts of log records only. Undefined when the reader cannot confirm the agent records them; never zero by default. */
   toolCalls?: number;
   agentRuns?: number;
@@ -83,6 +90,9 @@ export interface Stats {
   autonomousRun?: { minutes: number; partial: boolean };
   excludedBackgroundSessions?: number;
   coverage?: { agent: string; records: number; timedRecords: number; tokenRecords: number }[];
+  /** `partial`: an agent in this year recorded no text to match, so its share is unknown, not zero. */
+  manners?: Manners & { partial: boolean };
+  agreement?: Agreement & { partial: boolean };
   category?: string;
   categories: Record<string, number>;
   funLines: string[];

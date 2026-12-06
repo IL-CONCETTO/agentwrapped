@@ -32,6 +32,12 @@ export function estimatedTime(hours: number): string | undefined {
   const minutes = Math.round(hours * 60);
   return hours >= 1 ? `${hours} ${plural(hours, 'estimated hour')}` : minutes > 0 ? `${minutes} ${plural(minutes, 'estimated minute')}` : undefined;
 }
+/** Swears and polite words per 100 prompts read, and a fixed tier from which one leads. */
+export function mannersScore(m: NonNullable<Stats['manners']>): { swears: number; polite: number; tier: string } {
+  const per100 = (n: number) => Math.round(n / m.prompts * 1000) / 10;
+  const swears = per100(m.swears), polite = per100(m.please + m.thanks);
+  return { swears, polite, tier: !m.swears && !(m.please + m.thanks) ? 'All business' : !m.swears ? 'Spotless record' : polite > swears ? 'Mostly manners' : 'Salty, still shipping' };
+}
 /** A run length in whole minutes, as `19h 53m`. */
 export const runLength = (minutes: number): string => minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 export const plural = (n: number, word: string): string => n === 1 ? word : `${word}${word === word.toUpperCase() ? 'S' : 's'}`;
