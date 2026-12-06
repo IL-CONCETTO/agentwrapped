@@ -36,7 +36,9 @@ test('Claude and Codex logs yield totals only; repeated rows count once', async 
     const reply = row({ type: 'assistant', uuid: 'a1', timestamp: '2026-01-01T12:01:00Z', message: { id: 'm1', model: 'claude-sonnet-4-5', content: [{ type: 'text', text: "You're absolutely right! I missed the null check." }], usage: { input_tokens: 10, output_tokens: 20 } }, requestId: 'r1' });
     await writeFile(path.join(claude, 'one.jsonl'), [
       row({ type: 'user', uuid: 'u1', timestamp: '2026-01-01T12:00:00Z', message: { content: 'please fix the damn login bug' } }),
+      row({ type: 'assistant', uuid: 'a0', timestamp: '2026-01-01T12:00:59Z', message: { id: 'm1', model: 'claude-sonnet-4-5', content: [{ type: 'thinking', thinking: 'hmm' }], usage: { input_tokens: 10, output_tokens: 20 } }, requestId: 'r1' }),
       reply, reply,
+      row({ type: 'assistant', uuid: 'a1b', timestamp: '2026-01-01T12:01:02Z', message: { id: 'm1', model: 'claude-sonnet-4-5', content: [{ type: 'text', text: 'You are absolutely right about the test too.' }], usage: { input_tokens: 10, output_tokens: 20 } }, requestId: 'r1' }),
       row({ type: 'assistant', uuid: 'a2', timestamp: '2026-01-01T12:01:05Z', message: { id: 'm1', model: 'claude-sonnet-4-5', content: [{ type: 'tool_use', name: 'Edit' }], usage: { input_tokens: 10, output_tokens: 20 } }, requestId: 'r1' }),
       row({ type: 'user', uuid: 'u2', timestamp: '2026-01-01T12:02:00Z', message: { content: [{ type: 'tool_result', content: 'damn please thanks' }] } }),
       row({ type: 'user', uuid: 'u3', timestamp: '2026-01-01T12:03:00Z', message: { content: [{ type: 'text', text: 'thanks, that works' }] } }),
@@ -44,7 +46,7 @@ test('Claude and Codex logs yield totals only; repeated rows count once', async 
     ].join('\n'));
     const [c] = await array(claudeParser(path.join(root, 'claude')).parse({ year: 2026 }));
     assert.deepEqual(c!.manners, { prompts: 2, swears: 1, please: 1, thanks: 1 });
-    assert.deepEqual(c!.agreement, { replies: 2, count: 1 });
+    assert.deepEqual(c!.agreement, { replies: 2, count: 2 });
 
     const codex = path.join(root, 'codex', 'sessions'); await mkdir(codex, { recursive: true });
     await writeFile(path.join(codex, 'rollout-2026-01-02T10-00-00-abc.jsonl'), [
@@ -59,7 +61,7 @@ test('Claude and Codex logs yield totals only; repeated rows count once', async 
 
     const stats = computeStats([c!, x!], 2026);
     assert.deepEqual(stats.manners, { prompts: 3, swears: 2, please: 2, thanks: 1, partial: false });
-    assert.deepEqual(stats.agreement, { replies: 3, count: 2, partial: false });
+    assert.deepEqual(stats.agreement, { replies: 3, count: 3, partial: false });
     const published = JSON.stringify(stats) + await publishedPage(stats, 'abcdefghij', 'https://wrapped.test').text() + localPage(stats);
     for (const text of ['damn', 'wtf is', 'pls undo', 'login bug', 'null check', 'reverting', '/fake/']) assert.ok(!published.includes(text), text);
   } finally { await rm(root, { recursive: true, force: true }); }
@@ -92,7 +94,16 @@ test('shares stay valid without the new fields and reject anything but totals', 
   assert.equal(validStats({ ...stats, agreement: { ...agreement, replies: 0 } }), false);
   assert.equal(validStats({ ...stats, agreement: { replies: 2, count: 1 } }), false);
 });
-test('imports carry totals only', async () => {
+test('imports carry whole totals that a share accepts', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'aw-import-'));
+  try {
+    const file = path.join(dir, 'in.json');
+    await writeFile(file, JSON.stringify([{ agent: 'Claude Code', start: '2026-01-01T00:00:00Z', end: '2026-01-01T01:00:00Z', activeMs: 1000, inputTokens: 1, outputTokens: 1, models: {}, promptCount: 3, manners: { prompts: 3.9, swears: 1.5, please: 0.2, thanks: 2 }, agreement: { replies: 4.7, count: 1.2 } }]));
+    const stats = computeStats(await importSessions(file), 2026);
+    assert.deepEqual(stats.manners, { prompts: 3, swears: 1, please: 0, thanks: 2, partial: false }); assert.deepEqual(stats.agreement, { replies: 4, count: 1, partial: false });
+    assert.equal(validStats(stats), true);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+
   const [s] = await importSessions('test/fixtures/manners.json');
   assert.deepEqual(s!.manners, { prompts: 212, swears: 9, please: 31, thanks: 12 }); assert.deepEqual(s!.agreement, { replies: 640, count: 47 });
 });
