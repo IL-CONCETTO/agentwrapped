@@ -59,7 +59,8 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   const windows = new Map<number, number>();
   let runMs = 0, untimed = 0, unprompted = 0;
   let ms = 0, inputTokens = 0, outputTokens = 0, reportedTokens = 0, hasCombinedTokens = false, cache = 0, totalSessions = 0, prompts = 0, knownTimes = 0, knownTokens = 0, knownPrompts = 0, manualDays = 0;
-  let cost = 0, pricedTokens = 0, cachedInput = 0, cachedReads = 0, cacheRecords = 0;
+  let cost = 0, pricedTokens = 0;
+  const cacheByAgent = new Map<string, { input: number; reads: number; records: number }>();
   for (const s of sessions) {
     const count = s.reportedSessions ?? 1;
     const covered = coverage.get(s.agent) ?? { agent: s.agent, records: 0, timedRecords: 0, tokenRecords: 0 };
@@ -69,8 +70,11 @@ export function computeStats(input: Session[], year: number, showProjects = fals
     if (s.reportedTokens !== undefined) { reportedTokens += s.reportedTokens; hasCombinedTokens = true; knownTokens++; }
     else if (s.tokensKnown !== false) { inputTokens += s.inputTokens; outputTokens += s.outputTokens; knownTokens++; }
     cache += s.cacheReadTokens ?? 0;
-    // Only sessions that record cache reads enter the rate; an agent that never logs them is not a 0% hit rate.
-    if (s.cacheReadTokens !== undefined && s.reportedTokens === undefined && s.tokensKnown !== false) { cachedInput += s.inputTokens; cachedReads += s.cacheReadTokens; cacheRecords++; }
+    if (s.cacheReadTokens !== undefined && s.reportedTokens === undefined && s.tokensKnown !== false) {
+      const c = cacheByAgent.get(s.agent) ?? { input: 0, reads: 0, records: 0 };
+      c.input += s.inputTokens; c.reads += s.cacheReadTokens; c.records++;
+      cacheByAgent.set(s.agent, c);
+    }
     if (!s.selfReported) for (const [model, usage] of Object.entries(s.usage ?? {})) {
       const usd = listPrice(model, usage);
       if (usd !== undefined) { cost += usd; pricedTokens += usage.input + usage.output + usage.cacheWrite; }
@@ -134,7 +138,10 @@ export function computeStats(input: Session[], year: number, showProjects = fals
   if (windows.size) stats.parallel = { peak: Math.max(...windows.values()), hours: round([...windows.values()].filter(n => n >= 2).length * WINDOW_MS / 3600000), partial: untimed > 0 };
   if (runMs >= 60000) stats.autonomousRun = { minutes: Math.round(runMs / 60000), partial: unprompted > 0 };
   if (pricedTokens) stats.apiCost = { usd: Math.round(cost * 100) / 100, partial: stats.partialTokens || hasCombinedTokens || pricedTokens < inputTokens + outputTokens, pricedAt: PRICES_DATE };
-  if (cachedReads + cachedInput) stats.cacheHit = { percent: round(cachedReads / (cachedReads + cachedInput) * 100), partial: cacheRecords < knownTokens };
+  // Readers default a missing cache counter to zero, so only agents with at least one recorded cache read enter the rate: no counter is not a 0% hit rate.
+  const cached = [...cacheByAgent.values()].filter(c => c.reads > 0);
+  const total = (key: 'input' | 'reads' | 'records') => cached.reduce((n, c) => n + c[key], 0);
+  if (cached.length) stats.cacheHit = { percent: round(total('reads') / (total('reads') + total('input')) * 100), partial: total('records') < knownTokens };
   if (knownTimes) stats.estimatedHours = round(ms / 3600000);
   // We cannot know whether a manual total overlaps another agent's active days.
   if (days.size && !stats.selfReported) stats.activeDays = days.size;

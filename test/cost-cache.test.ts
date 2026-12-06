@@ -44,6 +44,12 @@ test('unpriced or unrecorded usage makes the figures partial, never zero', () =>
   assert.match(html, /Cache hit rate · partial/);
 });
 
+test('an agent whose logs never record a cache read is left out of the rate, not counted as misses', () => {
+  const noCounter = session({ id: 'c', agent: 'Cursor', cacheReadTokens: 0 });
+  assert.deepEqual(computeStats([session(), noCounter], 2026).cacheHit, { percent: 75, partial: true });
+  assert.equal(computeStats([noCounter], 2026).cacheHit, undefined);
+});
+
 test('both stats are hidden when no agent recorded what they need', () => {
   const stats = computeStats([session({ usage: undefined, cacheReadTokens: undefined, models: {} })], 2026);
   assert.equal(stats.apiCost, undefined);
