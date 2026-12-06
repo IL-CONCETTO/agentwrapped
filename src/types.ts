@@ -25,6 +25,10 @@ export interface Session {
   reportedActiveDays?: number;
   reportedTokens?: number;
   promptsKnown?: boolean;
+  /** Counts of log records only. Undefined when the reader cannot confirm the agent records them; never zero by default. */
+  toolCalls?: number;
+  agentRuns?: number;
+  compactions?: number;
 }
 
 export interface Diagnostics { skippedLines: number; unreadableFiles: number; excludedBackgroundSessions?: number }
@@ -72,4 +76,10 @@ export interface Stats {
   selfReported: boolean;
   partialTokens: boolean;
   partialHours: boolean;
+  /** Tool-call, sub-agent launch and context-compaction records; each is absent when no reader recorded it. */
+  toolCalls?: number;
+  agentRuns?: number;
+  compactions?: number;
+  /** The counts above that some sessions' logs did not record. */
+  partialActivity?: ('toolCalls' | 'agentRuns' | 'compactions')[];
 }

@@ -44,6 +44,7 @@ export function summary(s: Stats): string {
   const time = s.estimatedHours === undefined ? undefined : estimatedTime(s.estimatedHours);
   if (time) out.push(`${time}${s.partialHours ? ' (partial logs)' : ''}`);
   if (s.totalTokens !== undefined) out.push(`Tokenmaxxing: ${s.totalTokens.toLocaleString('en-US')} tokens${s.partialTokens ? ' (partial logs)' : ''} — ${s.selfReported ? 'includes self-reported totals; cache inclusion not verified' : 'cache reads excluded'}`);
+  for (const [key, label] of [['toolCalls', 'tool calls'], ['agentRuns', 'agent runs'], ['compactions', 'context compactions']] as const) if (s[key] !== undefined) out.push(`${s[key].toLocaleString('en-US')} ${s[key] === 1 ? label.slice(0, -1) : label}${s.partialActivity?.includes(key) ? ' (partial logs)' : ''}`);
   if (s.cacheReadTokens) out.push(`${s.cacheReadTokens.toLocaleString('en-US')} cache-read tokens (separate)`);
   const { most, least } = modelExtremes(s.modelUsage);
   if (most.length) out.push(`${most.length > 1 ? 'Joint most-used models' : 'Most-used model'}: ${most.map(m => m.name).join(', ')} / ${most[0]!.tokens.toLocaleString('en-US')} recorded tokens${most.length > 1 ? ' each' : ''}`);

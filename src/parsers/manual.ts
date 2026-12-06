@@ -31,6 +31,7 @@ export async function importSessions(file: string): Promise<Session[]> {
     };
     if (r.project !== undefined) { if (!safeName(r.project)) throw new Error('Invalid project name in import'); s.project = r.project; }
     if (typeof r.topicHint === 'string') s.topicHint = categorize(r.topicHint);
+    for (const key of ['toolCalls', 'agentRuns', 'compactions'] as const) if (r[key] !== undefined) s[key] = Math.floor(number(r[key], key));
     if (r.cacheReadTokens !== undefined) s.cacheReadTokens = number(r.cacheReadTokens, 'cacheReadTokens');
     if (r.reportedSessions !== undefined) s.reportedSessions = Math.floor(number(r.reportedSessions, 'reportedSessions'));
     if (r.reportedActiveDays !== undefined) s.reportedActiveDays = Math.floor(number(r.reportedActiveDays, 'reportedActiveDays'));

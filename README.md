@@ -41,6 +41,8 @@ Run `agentwrapped-cli --help` for every flag. `--year 2025` changes the calendar
 | Cursor | `User/globalStorage/state.vscdb` in Cursor's application data, opened read-only. Each `composerData` chat is a session; its user bubbles are prompts. Cursor records token counts and model names for only some messages, so tokens appear only when a positive count was written. `--cursor` still adds self-reported dashboard totals on top, marked self-reported; skip it if the chats above already cover your usage. |
 | Other | `--manual` asks for an agent name, sessions, optional rough hours, and optional tokens. `--import file.json` accepts an array of session-like objects. |
 
+Tool calls, agent runs and context compactions are counted only where the log format is confirmed: Claude Code (`tool_use` blocks, `Agent`/`Task` launches, `compact_boundary` rows), Codex CLI (tool-call response items, `spawn_agent`, `compacted` rows), OpenCode and Kilo's OpenCode storage (`tool` and `compaction` parts, the `task` tool), and Gemini CLI tool calls only (`toolCalls`). Other readers leave these counts unknown rather than zero, and the page labels a total that some logs lack as partial. A sub-agent's own tool calls are not added. Only the counts are kept, never tool names, arguments or output.
+
 Devin has no documented local conversation log reader here; use `--manual` or a deliberate `--import` export rather than guessing totals.
 
 Windsurf Cascade and Antigravity keep their conversations in protobuf stores with no documented schema, so I do not read them; use `--manual` or `--import`. Cline, Roo Code and Kilo Code running inside Windsurf are read.

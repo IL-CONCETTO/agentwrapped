@@ -4,6 +4,9 @@ import { categorize } from '../categories.js';
 import type { Parser, Session } from '../types.js';
 import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
 
+const TOOL_CALLS = new Set(['function_call', 'local_shell_call', 'custom_tool_call', 'tool_search_call', 'web_search_call']);
+const activitySession = (s: Session): Session => Object.assign(s, { toolCalls: 0, agentRuns: 0, compactions: 0 });
+
 export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedir(), '.codex')): Parser {
   const diag = diagnostics();
   return {
@@ -22,14 +25,19 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
             const start = date(row.timestamp) ?? date(p.timestamp);
             if (!start) continue;
             const id = typeof p.id === 'string' ? p.id : file;
-            s = newSession('Codex CLI', id, start);
+            s = activitySession(newSession('Codex CLI', id, start));
             setProject(s, p.cwd);
             if (typeof p.model === 'string') model = p.model;
             continue;
           }
           const ts = date(row.timestamp);
           if (!ts) continue;
-          if (!s) s = newSession('Codex CLI', file, ts);
+          if (!s) s = activitySession(newSession('Codex CLI', file, ts));
+          if (ts.getFullYear() === year) {
+            // Rollout items: tool-call ResponseItem variants and one `compacted` row per compaction.
+            if (row.type === 'compacted') s.compactions!++;
+            if (row.type === 'response_item' && TOOL_CALLS.has(p.type)) { s.toolCalls!++; if (p.type === 'function_call' && p.name === 'spawn_agent') s.agentRuns!++; }
+          }
           if (row.type === 'turn_context' && typeof p.model === 'string') model = p.model;
           const assistant = row.type === 'response_item' && (p.role === 'assistant' || p.type === 'reasoning') || row.type === 'event_msg' && p.type === 'agent_message';
           if (assistant && ts.getFullYear() === year && model !== 'unknown') lastModels[model] ??= 0;

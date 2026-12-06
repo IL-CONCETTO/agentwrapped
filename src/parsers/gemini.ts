@@ -7,7 +7,7 @@ import { addEvent, date, diagnostics, exists, finishSession, jsonLines, jsonObje
 
 interface Message {
   id: string; type: string; timestamp?: Date; topic?: string;
-  input: number; output: number; cache: number; known: boolean; model?: string;
+  input: number; output: number; cache: number; known: boolean; model?: string; tools: number;
 }
 const promptText = (value: unknown): string => typeof value === 'string' ? value : Array.isArray(value) ? value.map(p => typeof p?.text === 'string' ? p.text : '').join(' ') : '';
 
@@ -34,6 +34,7 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
             topic: row.type === 'user' ? categorize(promptText(row.content)) : undefined,
             input: Math.max(0, num(t?.input) - num(t?.cached)), output: num(t?.output) + num(t?.thoughts), cache: num(t?.cached),
             known: !!t && (typeof t.input === 'number' || typeof t.output === 'number'), model: typeof row.model === 'string' ? row.model : undefined,
+            tools: Array.isArray(row.toolCalls) ? row.toolCalls.length : 0,
           });
         };
         const metadata = (row: any) => {
@@ -76,12 +77,14 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
         if (!project.project) {
           try { setProject(project, await readFile(path.join(path.dirname(path.dirname(file)), '.project_root'), 'utf8')); } catch { /* Legacy project hashes are not names. */ }
         }
-        const s = Object.assign(newSession('Gemini CLI', id, start), project);
+        // ConversationRecord's toolCalls; compactions and sub-agent launches are not confirmed in recordings.
+        const s = Object.assign(newSession('Gemini CLI', id, start), project, { toolCalls: 0 });
         for (const row of messages.values()) {
           if (!row.timestamp || row.timestamp.getFullYear() !== year) continue;
           addEvent(s, row.timestamp);
           if (row.type === 'user') { s.promptCount++; s.topicHint ??= row.topic; }
           else {
+            s.toolCalls! += row.tools;
             if (row.model) s.models[row.model] = (s.models[row.model] ?? 0) + (row.known ? row.input + row.output : 0);
             if (row.known) {
               s.tokensKnown = true; s.inputTokens += row.input; s.outputTokens += row.output;
