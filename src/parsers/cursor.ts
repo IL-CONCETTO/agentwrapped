@@ -1,6 +1,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
+import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser } from '../types.js';
 import { addEvent, date, diagnostics, editorDataRoots, exists, finishSession, milliseconds, newSession, num } from './shared.js';
 
@@ -46,7 +47,8 @@ export function cursorParser(files: string[] = cursorDatabases()): Parser {
               if (ts) addEvent(s, ts);
               const end = epoch(b.timingInfo?.clientEndTime);
               if (end?.getFullYear() === year) addEvent(s, end);
-              if (user && typeof b.text === 'string' && b.text.trim()) { s.promptCount++; s.topicHint ??= categorize(b.text); }
+              if (user && typeof b.text === 'string' && b.text.trim()) { s.promptCount++; s.topicHint ??= categorize(b.text); s.manners = addTally(s.manners, promptTally(b.text)); }
+              if (b.type === 2 && typeof b.text === 'string') s.agreement = addTally(s.agreement, replyTally(b.text));
               const model = user ? undefined : b.modelInfo?.modelName;
               const named = typeof model === 'string' && model && model !== 'default';
               if (named) s.models[model] ??= 0;

@@ -2,11 +2,12 @@ import path from 'node:path';
 import os from 'node:os';
 import { readFile } from 'node:fs/promises';
 import { categorize } from '../categories.js';
-import type { Parser, Session } from '../types.js';
+import { addTally, promptTally, replyTally } from '../phrases.js';
+import type { Agreement, Manners, Parser, Session } from '../types.js';
 import { addEvent, date, diagnostics, exists, finishSession, jsonLines, jsonObject, newSession, num, setProject, walk } from './shared.js';
 
 interface Message {
-  id: string; type: string; timestamp?: Date; topic?: string;
+  id: string; type: string; timestamp?: Date; topic?: string; manners?: Manners; agreement?: Agreement;
   input: number; output: number; cache: number; known: boolean; model?: string;
 }
 const promptText = (value: unknown): string => typeof value === 'string' ? value : Array.isArray(value) ? value.map(p => typeof p?.text === 'string' ? p.text : '').join(' ') : '';
@@ -32,6 +33,7 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
           messages.set(row.id, {
             id: row.id, type: row.type, timestamp: date(row.timestamp),
             topic: row.type === 'user' ? categorize(promptText(row.content)) : undefined,
+            manners: row.type === 'user' ? promptTally(promptText(row.content)) : undefined, agreement: row.type === 'gemini' ? replyTally(promptText(row.content)) : undefined,
             input: Math.max(0, num(t?.input) - num(t?.cached)), output: num(t?.output) + num(t?.thoughts), cache: num(t?.cached),
             known: !!t && (typeof t.input === 'number' || typeof t.output === 'number'), model: typeof row.model === 'string' ? row.model : undefined,
           });
@@ -45,7 +47,8 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
         const patch = (row: any) => {
           if (!row || typeof row.id !== 'string') return;
           const old = messages.get(row.id);
-          if (old?.type === 'user' && row.content !== undefined) old.topic = categorize(promptText(row.content));
+          if (old?.type === 'user' && row.content !== undefined) { old.topic = categorize(promptText(row.content)); old.manners = promptTally(promptText(row.content)); }
+          else if (old && row.content !== undefined) old.agreement = replyTally(promptText(row.content));
         };
         const processRow = (row: any) => {
           metadata(row);
@@ -80,8 +83,9 @@ export function geminiParser(root = path.join(process.env.GEMINI_CLI_HOME ?? os.
         for (const row of messages.values()) {
           if (!row.timestamp || row.timestamp.getFullYear() !== year) continue;
           addEvent(s, row.timestamp);
-          if (row.type === 'user') { s.promptCount++; s.topicHint ??= row.topic; }
+          if (row.type === 'user') { s.promptCount++; s.topicHint ??= row.topic; s.manners = addTally(s.manners, row.manners); }
           else {
+            s.agreement = addTally(s.agreement, row.agreement);
             if (row.model) s.models[row.model] = (s.models[row.model] ?? 0) + (row.known ? row.input + row.output : 0);
             if (row.known) {
               s.tokensKnown = true; s.inputTokens += row.input; s.outputTokens += row.output;

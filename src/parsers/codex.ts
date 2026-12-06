@@ -1,6 +1,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
+import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser, Session } from '../types.js';
 import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
 
@@ -37,8 +38,10 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
           if (row.type === 'event_msg' && p.type === 'user_message' && ts.getFullYear() === year) {
             const text = textContent(p.message);
             const key = `${ts.toISOString()}:${text}`;
-            if (!seen.has(key)) { seen.add(key); s.promptCount++; if (!s.topicHint) s.topicHint = categorize(text); }
+            if (!seen.has(key)) { seen.add(key); s.promptCount++; if (!s.topicHint) s.topicHint = categorize(text); s.manners = addTally(s.manners, promptTally(text)); }
           }
+          // The same reply is also stored as a response_item; read it once.
+          if (row.type === 'event_msg' && p.type === 'agent_message' && ts.getFullYear() === year) s.agreement = addTally(s.agreement, replyTally(textContent(p.message)));
           if (row.type === 'event_msg' && p.type === 'token_count') {
             const u = p.info?.total_token_usage;
             if (!u) continue;
@@ -62,18 +65,19 @@ export function codexParser(root = process.env.CODEX_HOME ?? path.join(os.homedi
           if (!sessions.has(s.id)) sessions.set(s.id, s);
         }
       }
-      const history = new Map<string, { count: number; hint?: string }>();
+      const history = new Map<string, { count: number; hint?: string; manners?: Session['manners'] }>();
       const historyFile = path.join(root, 'history.jsonl');
       for await (const r of await exists(historyFile) ? jsonLines(historyFile, diag) : []) {
         const ts = typeof r.ts === 'number' ? new Date(r.ts * 1000) : date(r.timestamp);
         if (!ts || ts.getFullYear() !== year || typeof r.session_id !== 'string') continue;
         const h = history.get(r.session_id) ?? { count: 0 };
         h.count++; h.hint ??= categorize(typeof r.text === 'string' ? r.text : '');
+        if (typeof r.text === 'string') h.manners = addTally(h.manners, promptTally(r.text));
         history.set(r.session_id, h);
       }
       for (const s of sessions.values()) {
         if (!s.promptCount && history.has(s.id)) {
-          s.promptCount = history.get(s.id)!.count; s.topicHint = history.get(s.id)!.hint;
+          s.promptCount = history.get(s.id)!.count; s.topicHint = history.get(s.id)!.hint; s.manners = history.get(s.id)!.manners;
         }
         yield s;
       }

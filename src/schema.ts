@@ -14,7 +14,7 @@ function splits(x: unknown, models: boolean): boolean {
   return Array.isArray(x) && x.length <= (models ? 3 : 24) && x.every(s => object(s) && exact(s, ['name', 'count', 'percent']) && short(s.name, 80) && !/[\/]/.test(s.name) && (!models || ['Claude', 'GPT', 'Gemini', 'Other'].includes(s.name)) && numeric(s.count) && numeric(s.percent) && s.percent <= 100);
 }
 export function validStats(x: unknown): x is Stats {
-  if (!object(x) || !exact(x, ['year', 'totalSessions', 'totalPrompts', 'inputTokens', 'outputTokens', 'totalTokens', 'cacheReadTokens', 'estimatedHours', 'activeDays', 'longestStreak', 'busiestDay', 'topMonth', 'topProjects', 'modelSplit', 'modelUsage', 'agentSplit', 'dayOfWeek', 'hourOfDay', 'persona', 'category', 'categories', 'funLines', 'selfReported', 'partialTokens', 'partialHours', 'badges', 'wildCard', 'eras', 'eraLine', 'modelsTried', 'coverage', 'excludedBackgroundSessions'])) return false;
+  if (!object(x) || !exact(x, ['year', 'totalSessions', 'totalPrompts', 'inputTokens', 'outputTokens', 'totalTokens', 'cacheReadTokens', 'estimatedHours', 'activeDays', 'longestStreak', 'busiestDay', 'topMonth', 'topProjects', 'modelSplit', 'modelUsage', 'agentSplit', 'dayOfWeek', 'hourOfDay', 'persona', 'category', 'categories', 'funLines', 'selfReported', 'partialTokens', 'partialHours', 'badges', 'wildCard', 'eras', 'eraLine', 'modelsTried', 'coverage', 'excludedBackgroundSessions', 'manners', 'agreement'])) return false;
   if (!Number.isInteger(x.year) || (x.year as number) < 2000 || (x.year as number) > 9998 || !numeric(x.totalSessions)) return false;
   for (const key of ['totalPrompts', 'inputTokens', 'outputTokens', 'totalTokens', 'cacheReadTokens', 'estimatedHours', 'activeDays', 'longestStreak', 'excludedBackgroundSessions']) if (x[key] !== undefined && !numeric(x[key])) return false;
   for (const key of ['selfReported', 'partialTokens', 'partialHours']) if (typeof x[key] !== 'boolean') return false;
@@ -34,6 +34,10 @@ export function validStats(x: unknown): x is Stats {
   if (x.modelsTried !== undefined && (!Number.isInteger(x.modelsTried) || (x.modelsTried as number) < 2 || (x.modelsTried as number) > 3)) return false;
   if (x.eras !== undefined && (!Array.isArray(x.eras) || x.eras.length < 2 || x.eras.length > 3 || !x.eras.every(e => object(e) && exact(e, ['startMonth', 'endMonth', 'theme', 'kind', 'sessions']) && Number.isInteger(e.startMonth) && Number.isInteger(e.endMonth) && (e.startMonth as number) >= 0 && (e.endMonth as number) <= 11 && (e.endMonth as number) >= (e.startMonth as number) && numeric(e.sessions) && (e.kind === 'genre' ? typeof e.theme === 'string' && Object.hasOwn(GENRE_NAMES, e.theme) : e.kind === 'model' && ['Claude', 'GPT', 'Gemini'].includes(e.theme as string))))) return false;
   if (x.coverage !== undefined && (!Array.isArray(x.coverage) || x.coverage.length > 24 || !x.coverage.every(c => object(c) && exact(c, ['agent', 'records', 'timedRecords', 'tokenRecords']) && short(c.agent, 80) && numeric(c.records) && numeric(c.timedRecords) && numeric(c.tokenRecords) && c.timedRecords <= c.records && c.tokenRecords <= c.records))) return false;
+  for (const [key, counts] of [['manners', ['prompts', 'swears', 'please', 'thanks']], ['agreement', ['replies', 'count']]] as const) {
+    const tally = x[key];
+    if (tally !== undefined && !(object(tally) && exact(tally, [...counts, 'partial']) && typeof tally.partial === 'boolean' && counts.every(count => Number.isInteger(tally[count])) && numeric(tally[counts[0]]) && (tally[counts[0]] as number) > 0 && counts.every(count => numeric(tally[count])))) return false;
+  }
   return true;
 }
 export function validCard(base64: unknown, format?: 'wide' | 'square' | 'story'): base64 is string {

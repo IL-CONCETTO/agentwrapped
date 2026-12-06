@@ -1,6 +1,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
+import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser, Session } from '../types.js';
 import { addEvent, diagnostics, exists, finishSession, jsonObject, milliseconds, newSession, num, setProject, walk } from './shared.js';
 
@@ -11,7 +12,7 @@ export function opencodeRoots(home = os.homedir(), env: NodeJS.ProcessEnv = proc
   return [...new Set(roots)];
 }
 const safeID = (id: unknown): id is string => typeof id === 'string' && /^[\w-]{1,200}$/.test(id);
-const userText = (parts: any[]): string | undefined => {
+const partsText = (parts: any[]): string | undefined => {
   const text = parts.filter(p => p?.type === 'text' && !p.synthetic && !p.ignored).map(p => typeof p.text === 'string' ? p.text : '').join(' ');
   return !text && parts.some(p => p?.synthetic) ? undefined : text;
 };
@@ -34,7 +35,8 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
     if (!ts) { diag.skippedLines++; return; }
     if (ts.getFullYear() === year) {
       if (role !== 'user' || text !== undefined) addEvent(s, ts);
-      if (role === 'user' && text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); }
+      if (role === 'user' && text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); s.manners = addTally(s.manners, promptTally(text)); }
+      if (role === 'assistant' && text !== undefined) s.agreement = addTally(s.agreement, replyTally(text));
       const model = role === 'assistant' ? row.modelID ?? row.model?.id : undefined;
       if (typeof model === 'string') s.models[model] ??= 0;
       if (role === 'assistant' && row.tokens && (typeof row.tokens.input === 'number' || typeof row.tokens.output === 'number')) {
@@ -80,10 +82,8 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
                 const row = parseData(stored.data); if (!row) continue;
                 row.type ??= stored.type; row.time ??= { created: stored.time_created };
                 let text: string | undefined;
-                if ((row.role ?? row.type) === 'user') {
-                  if (version === 2) text = typeof row.text === 'string' ? row.text : '';
-                  else text = userText(readParts ? (readParts.all(stored.id) as { data: string }[]).map(p => parseData(p.data)).filter(Boolean) : []);
-                }
+                if (version === 2) text = typeof row.text === 'string' ? row.text : (row.role ?? row.type) === 'user' ? '' : undefined;
+                else text = partsText(readParts ? (readParts.all(stored.id) as { data: string }[]).map(p => parseData(p.data)).filter(Boolean) : []);
                 message(s, row, year, text);
               }
               if (s.events!.length) { finishSession(s); yield s; }
@@ -106,12 +106,12 @@ export function opencodeParser(roots: string | string[] = opencodeRoots(), overr
         rows.sort((a, b) => num(a.time?.created) - num(b.time?.created) || a.id.localeCompare(b.id));
         for (const row of rows) {
           let text: string | undefined;
-          if (row.role === 'user') {
+          if (row.role === 'user' || row.role === 'assistant') {
             const parts: any[] = [];
             const files: string[] = [];
             for await (const partFile of walk(path.join(root, 'storage', 'part', row.id), n => n.endsWith('.json'), 0)) files.push(partFile);
             for (const partFile of files.sort()) { const part = await jsonObject(partFile, diag); if (part) parts.push(part); }
-            text = userText(parts);
+            text = partsText(parts);
           }
           message(s, row, year, text);
         }

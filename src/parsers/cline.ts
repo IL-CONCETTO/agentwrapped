@@ -2,6 +2,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { readFile } from 'node:fs/promises';
 import { categorize } from '../categories.js';
+import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser } from '../types.js';
 import { opencodeParser } from './opencode.js';
 import { addEvent, date, diagnostics, editorDataRoots, exists, finishSession, milliseconds, newSession, num, walk } from './shared.js';
@@ -52,7 +53,8 @@ export function clineParser(name: string, roots: string[], sessionRoots: string[
           addEvent(s, ts);
           if (m.type !== 'say') continue;
           // Cline opens a task with `task`; Roo Code and Kilo Code open it with a plain `text` row.
-          if (m.say === 'task' || m.say === 'user_feedback' || (index === 0 && m.say === 'text')) { s.promptCount++; if (typeof m.text === 'string') s.topicHint ??= categorize(m.text); }
+          if (m.say === 'task' || m.say === 'user_feedback' || (index === 0 && m.say === 'text')) { s.promptCount++; if (typeof m.text === 'string') { s.topicHint ??= categorize(m.text); s.manners = addTally(s.manners, promptTally(m.text)); } }
+          else if (m.say === 'text' && !m.partial && typeof m.text === 'string') s.agreement = addTally(s.agreement, replyTally(m.text));
           const model = m.modelInfo?.modelId;
           if (typeof model === 'string' && model) s.models[model] ??= 0;
           if (m.say !== 'api_req_started' || typeof m.text !== 'string') continue;
@@ -80,7 +82,8 @@ export function clineParser(name: string, roots: string[], sessionRoots: string[
           if (!Number.isFinite(+s.start)) s.start = s.end = ts;
           if (ts.getFullYear() !== year) continue;
           addEvent(s, ts);
-          if (m.role === 'user') { const text = typedText(m.content); if (text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); } continue; }
+          if (m.role === 'user') { const text = typedText(m.content); if (text !== undefined) { s.promptCount++; s.topicHint ??= categorize(text); s.manners = addTally(s.manners, promptTally(text)); } continue; }
+          s.agreement = addTally(s.agreement, replyTally(typedText(m.content) ?? ''));
           const model = m.modelInfo?.id, named = typeof model === 'string' && model && model.toLowerCase() !== 'unknown', u = m.metrics;
           if (named) s.models[model] ??= 0;
           if (typeof u?.inputTokens !== 'number' || typeof u.outputTokens !== 'number') continue;

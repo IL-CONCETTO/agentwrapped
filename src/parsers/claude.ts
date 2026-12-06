@@ -1,6 +1,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import { categorize } from '../categories.js';
+import { addTally, promptTally, replyTally } from '../phrases.js';
 import type { Parser, Session } from '../types.js';
 import { addEvent, date, diagnostics, exists, jsonLines, newSession, num, setProject, textContent, walk } from './shared.js';
 
@@ -11,6 +12,7 @@ export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? p
     async *parse({ year }) {
       const seen = new Set<string>();
       const excluded = new Set<string>();
+      const replies = new Set<string>();
       const sessions = new Map<string, Session>();
       for await (const file of walk(root, name => name.endsWith('.jsonl'))) {
         for await (const row of jsonLines(file, diag)) {
@@ -34,14 +36,20 @@ export function claudeParser(root = path.join(process.env.CLAUDE_CONFIG_DIR ?? p
           }
           const mid = row.message?.id ?? row.uuid;
           const key = mid ? `${id}:${mid}` : undefined;
-          if (key && seen.has(key)) continue;
+          // One reply spans several rows under a message id, each with its own uuid; a resumed session repeats uuids.
+          const unread = row.type === 'assistant' && !(typeof row.uuid === 'string' && replies.has(row.uuid));
+          if (unread && typeof row.uuid === 'string') replies.add(row.uuid);
+          const reply = unread ? replyTally(textContent(content)) : undefined;
+          if (key && seen.has(key)) { if (current && reply) current.agreement = addTally(current.agreement, { replies: current.agreement ? 0 : 1, count: reply.count }); continue; }
           if (key) seen.add(key);
           const s = current ?? newSession('Claude Code', id, ts);
           sessions.set(id, s);
           addEvent(s, ts);
           setProject(s, row.cwd);
+          s.agreement = addTally(s.agreement, reply);
           if (user) {
             s.promptCount++;
+            s.manners = addTally(s.manners, promptTally(textContent(content)));
             if (!s.topicHint) s.topicHint = categorize(textContent(row.message?.content));
           }
           const model = row.type === 'assistant' ? row.message?.model : undefined;
