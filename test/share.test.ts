@@ -168,3 +168,19 @@ test('the local wrapped page is self-contained: cards beside it on disk, no publ
   const sections = (page: string) => page.slice(page.indexOf('<section class="cover">'), page.indexOf('<section class="share-system"'));
   assert.equal(sections(html), sections(published));
 });
+
+test('visible sections number consecutively and cache reads use thousands separators on both pages', async () => {
+  const { localPage } = await import('../src/pages.js');
+  const demo = computeStats(await importSessions('test/fixtures/demo.json'), 2026, true);
+  const full: typeof demo = { ...demo, cacheReadTokens: 40407388361, category: 'bug fix', badges: ['Night Owl'], eras: [{ startMonth: 0, endMonth: 2, theme: 'Claude', kind: 'model', sessions: 12 }], modelsTried: 3, wildCard: '4 projects juggled in a single day.' };
+  const sparse = { ...full, topProjects: undefined, category: undefined, eras: undefined, modelsTried: undefined };
+  const pages = async (stats: typeof demo) => [localPage(stats), await publishedPage(stats, 'abcdefghij', 'https://wrapped.test').text()];
+  const numbers = (html: string) => [...html.matchAll(/class="label"[^>]*>(\d\d) \/ /g)].map(m => m[1]);
+  for (const html of await pages(full)) assert.deepEqual(numbers(html), ['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+  for (const html of await pages(sparse)) {
+    assert.deepEqual(numbers(html), ['01', '02', '03', '04', '05']);
+    assert.match(html, /03 \/ Your building personality.*04 \/ One more thing.*05 \/ The takeaway/s);
+    assert.match(html, /<li>40,407,388,361 cache-read tokens \(separate\)<\/li>/);
+    assert.doesNotMatch(html, /40407388361/);
+  }
+});
