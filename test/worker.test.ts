@@ -61,16 +61,18 @@ test('Landing page head carries a description and link preview tags with an abso
   assert.match(head, /<meta name="twitter:image" content="https:\/\/wrapped\.test\/preview\.png">/);
 });
 
-test('landing links the invented sample and the raw JSON download matches the packaged fixture', async () => {
+test('landing shows the invented sample in a copyable block and serves the raw JSON', async () => {
   const env = { WRAPPED: { get: async () => null } as unknown as KV };
   const page = await (await worker.fetch(new Request('https://wrapped.test/'), env)).text();
-  assert.match(page, /Try it on fake data/);
-  assert.match(page, /Everything in the sample is invented/);
+  assert.match(page, /No agent logs handy\? Try the sample/);
+  assert.match(page, /<strong>Fake sample data\.<\/strong>/);
+  assert.match(page, /Every name, project, and session is invented/);
+  assert.match(page, /id="copy-sample" type="button" hidden/);
+  assert.match(page, /querySelector\('#copy-sample'\)/);
   assert.match(page, /npx agentwrapped-cli --import sample-sessions\.json --no-publish/);
-  assert.match(page, /<details><summary>Show sample-sessions\.json<\/summary>/);
-  assert.match(page, /href="\/sample-sessions\.json" download="sample-sessions\.json"/);
   assert.match(page, /Illustrative stats, not your usage/);
   const sample = await readFile('sample-sessions.json', 'utf8');
+  assert.ok(page.includes(`<code id="sample-json">${sample}</code>`));
   assert.equal(await readFile('test/fixtures/demo.json', 'utf8'), sample);
   assert.ok((await readFile('README.md', 'utf8')).includes(`### Try it on fake data (no logs needed)`));
   assert.ok((await readFile('README.md', 'utf8')).includes(`\`\`\`json\n${sample}\`\`\``));
