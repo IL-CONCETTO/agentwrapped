@@ -69,7 +69,21 @@ assert len(requests) == 1
 payload = requests[0]
 assert set(payload) == {'stats', 'cardPng', 'squarePng', 'storyPng'}
 serialized = json.dumps(payload['stats'])
-for forbidden in ['private-', 'fictional', 'topicHint', 'cwd', 'events', 'start', 'import-', '/fake/']:
+
+
+def object_keys(value):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield key
+            yield from object_keys(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from object_keys(child)
+
+
+for forbidden_key in ['topicHint', 'cwd', 'events', 'start', 'end', 'models']:
+    assert forbidden_key not in set(object_keys(payload['stats'])), forbidden_key
+for forbidden in ['private-', 'fictional', 'import-', '/fake/']:
     assert forbidden not in serialized, forbidden
 assert 'topProjects' not in payload['stats']
 with tempfile.TemporaryDirectory() as cwd:

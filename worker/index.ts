@@ -1,5 +1,6 @@
 import { MAX_BODY_BYTES, validPayload, type PublishPayload } from '../src/schema.js';
 import { landingPage, publishedPage, securityHeaders } from '../src/pages.js';
+import { SAMPLE_SESSIONS_JSON } from '../src/sample-json.js';
 
 export interface KV {
   get(key: string): Promise<string | null>;
@@ -28,6 +29,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url), pathname = url.pathname;
     if (request.method === 'GET' && pathname === '/') return landingPage(url.origin);
+    if (request.method === 'GET' && pathname === '/sample-sessions.json') return new Response(SAMPLE_SESSIONS_JSON, { headers: { ...securityHeaders, 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="sample-sessions.json"' } });
     if (request.method === 'POST' && pathname === '/api/publish') {
       if (!request.headers.get('content-type')?.startsWith('application/json')) return json({ error: 'Expected JSON' }, 415);
       let payload: unknown;

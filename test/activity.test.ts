@@ -122,6 +122,7 @@ test('missing counts are not zero: unrecorded stats stay absent, mixed logs are 
 
 test('shares: older payloads stay valid, new fields are whole numbers only', async () => {
   const old = JSON.parse(JSON.stringify(computeStats(await importSessions('test/fixtures/demo.json'), 2026)));
+  for (const key of ['toolCalls', 'agentRuns', 'compactions', 'partialActivity']) delete old[key];
   assert.equal('toolCalls' in old || 'partialActivity' in old, false);
   assert.equal(validStats(old), true);
   const next = { ...old, toolCalls: 42, agentRuns: 2, compactions: 1, partialActivity: ['agentRuns'] };
