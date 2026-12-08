@@ -61,12 +61,13 @@ test('Landing page head carries a description and link preview tags with an abso
   assert.match(head, /<meta name="twitter:image" content="https:\/\/wrapped\.test\/preview\.png">/);
 });
 
-test('landing shows the invented sample in a copyable block and serves the raw JSON', async () => {
+test('landing links to a download of the same raw JSON shown in the copyable sample', async () => {
   const env = { WRAPPED: { get: async () => null } as unknown as KV };
   const page = await (await worker.fetch(new Request('https://wrapped.test/'), env)).text();
   assert.match(page, /No agent logs handy\? Try the sample/);
   assert.match(page, /<strong>Fake sample data\.<\/strong>/);
-  assert.match(page, /Every name, project, and session is invented\. Copy it into a file named <code>sample-sessions\.json<\/code> before running/);
+  assert.match(page, /Every name, project, and session is invented\. Download it or copy it into a file named <code>sample-sessions\.json<\/code> before running/);
+  assert.match(page, /<a href="\/sample-sessions\.json" download="sample-sessions\.json">Download sample\.json<\/a>/);
   assert.match(page, /id="copy-sample" type="button" hidden/);
   assert.match(page, /querySelector\('#copy-sample'\)/);
   assert.match(page, /npx agentwrapped-cli --import sample-sessions\.json --no-publish/);
@@ -75,8 +76,9 @@ test('landing shows the invented sample in a copyable block and serves the raw J
   assert.ok(page.includes(`<code id="sample-json">${sample}</code>`));
   assert.equal(await readFile('test/fixtures/demo.json', 'utf8'), sample);
   assert.ok((await readFile('README.md', 'utf8')).includes(`### Try it on fake data (no logs needed)`));
-  assert.ok((await readFile('README.md', 'utf8')).includes(`\`\`\`json\n${sample}\`\`\``));
+  assert.match(await readFile('README.md', 'utf8'), /\[Download `sample-sessions\.json`\]\(https:\/\/agentwrapped\.ilconcetto\.org\/sample-sessions\.json\)[^\n]*\n\n```sh\nnpx agentwrapped-cli --import sample-sessions\.json --no-publish/);
   const response = await worker.fetch(new Request('https://wrapped.test/sample-sessions.json'), env);
+  assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type'), 'application/json; charset=utf-8');
   assert.match(response.headers.get('content-disposition')!, /attachment; filename="sample-sessions\.json"/);
   assert.equal(await response.text(), sample);
