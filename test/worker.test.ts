@@ -67,7 +67,7 @@ test('landing links to a download of the same raw JSON shown in the copyable sam
   assert.match(page, /No agent logs handy\? Try the sample/);
   assert.match(page, /<strong>Fake sample data\.<\/strong>/);
   assert.match(page, /Every name, project, and session is invented\. Download it or copy it into a file named <code>sample-sessions\.json<\/code> before running/);
-  assert.match(page, /<a href="\/sample-sessions\.json" download="sample\.json">Download sample\.json<\/a>/);
+  assert.match(page, /<a href="\/sample-sessions\.json" download="sample-sessions\.json">Download sample\.json<\/a>/);
   assert.match(page, /id="copy-sample" type="button" hidden/);
   assert.match(page, /querySelector\('#copy-sample'\)/);
   assert.match(page, /npx agentwrapped-cli --import sample-sessions\.json --no-publish/);
