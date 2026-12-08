@@ -49,12 +49,13 @@ em,.serif{font-family:Instrument,Georgia,serif;font-weight:400;letter-spacing:-.
 .command-note{font:11px/1.6 'Courier New',monospace;color:#555b50}
 .fake-sample{max-width:470px;margin-top:24px;border-top:1px solid var(--ink);padding-top:16px}
 .fake-sample p{font-size:13px;color:#555b50;margin:8px 0 12px}
-.fake-command{margin:0 0 12px;padding:14px 16px;background:var(--ink);color:var(--paper);font:12px/1.5 'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.fake-sample details{border:1px solid var(--line);margin-bottom:12px}
-.fake-sample summary{padding:10px 12px;cursor:pointer;font:11px 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
-.fake-sample details[open] summary{border-bottom:1px solid var(--line)}
-.fake-sample details pre{max-height:320px;overflow:auto;margin:0;padding:14px;font:10px/1.5 'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.fake-sample .download{padding:9px 12px;font-size:11px}
+.sample-code{border:1px solid var(--line);margin-bottom:12px;background:#eeeadd66}
+.sample-code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.sample-code-head span{font:10px 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
+.sample-code-head button{border:1px solid var(--line);background:transparent;color:inherit;padding:5px 9px;cursor:pointer;font:10px 'Courier New',monospace;letter-spacing:.06em;text-transform:uppercase}
+.sample-code-head button:hover{background:var(--ink);color:var(--paper)}
+.sample-code pre{max-height:280px;overflow:auto;margin:0;padding:14px;font:10px/1.5 'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.fake-command{margin:0;padding:14px 16px;background:var(--ink);color:var(--paper);font:12px/1.5 'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .poster-wrap{position:relative;padding:30px 14px 0 0}
 .poster-wrap:before{content:'';position:absolute;inset:36px 0 -14px 24px;background:var(--ink);transform:rotate(4deg)}
 .sample-poster{position:relative;background:var(--orange);padding:30px;aspect-ratio:.89;transform:rotate(-4deg);display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--ink)}
