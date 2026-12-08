@@ -1,6 +1,6 @@
 {
   "name": "agentwrapped-cli",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "description": "A local, offline year in review for AI coding agents",
   "type": "module",
   "bin": {
