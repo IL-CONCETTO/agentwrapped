@@ -24,9 +24,10 @@ test('only publish.ts can use network APIs in CLI source', async () => {
 test('public stats contain no sessions, ids, paths or raw prompts, projects are opt-in', async () => {
   const sessions = await importSessions('test/fixtures/demo.json');
   const privateStats = JSON.stringify(computeStats(sessions, 2026));
-  for (const secret of ['private-orbit', 'private-atlas', 'fictional', '/fake/', 'topicHint', 'start', 'end', 'events', 'models', 'import-']) assert.ok(!privateStats.includes(`"${secret}"`) && !privateStats.includes('/fake/'));
-  assert.ok(!privateStats.includes('private-'));
-  assert.ok(JSON.stringify(computeStats(sessions, 2026, true)).includes('private-orbit'));
+  for (const secret of ['demo-shop', 'fake-blog', 'sample-api', 'pet-project', 'topicHint', 'start', 'end', 'events', 'models', 'import-']) assert.ok(!privateStats.includes(`"${secret}"`));
+  assert.ok(!privateStats.includes('/fake/'));
+  assert.ok(!privateStats.includes('demo-'));
+  assert.ok(JSON.stringify(computeStats(sessions, 2026, true)).includes('demo-shop'));
 });
 test('non-TTY --publish never connects, even with an endpoint configured', () => {
   const result = spawnSync(process.execPath, ['dist/cli.js', '--publish', '--import', 'test/fixtures/demo.json'], { env: { ...process.env, AGENTWRAPPED_URL: 'http://127.0.0.1:1' }, input: 'yes\n', encoding: 'utf8', timeout: 30000 });

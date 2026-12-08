@@ -61,6 +61,25 @@ test('Landing page head carries a description and link preview tags with an abso
   assert.match(head, /<meta name="twitter:image" content="https:\/\/wrapped\.test\/preview\.png">/);
 });
 
+test('landing links the invented sample and the raw JSON download matches the packaged fixture', async () => {
+  const env = { WRAPPED: { get: async () => null } as unknown as KV };
+  const page = await (await worker.fetch(new Request('https://wrapped.test/'), env)).text();
+  assert.match(page, /Try it on fake data/);
+  assert.match(page, /Everything in the sample is invented/);
+  assert.match(page, /npx agentwrapped-cli --import sample-sessions\.json --no-publish/);
+  assert.match(page, /<details><summary>Show sample-sessions\.json<\/summary>/);
+  assert.match(page, /href="\/sample-sessions\.json" download="sample-sessions\.json"/);
+  assert.match(page, /Illustrative stats, not your usage/);
+  const sample = await readFile('sample-sessions.json', 'utf8');
+  assert.equal(await readFile('test/fixtures/demo.json', 'utf8'), sample);
+  assert.ok((await readFile('README.md', 'utf8')).includes(`### Try it on fake data (no logs needed)`));
+  assert.ok((await readFile('README.md', 'utf8')).includes(`\`\`\`json\n${sample}\`\`\``));
+  const response = await worker.fetch(new Request('https://wrapped.test/sample-sessions.json'), env);
+  assert.equal(response.headers.get('content-type'), 'application/json; charset=utf-8');
+  assert.match(response.headers.get('content-disposition')!, /attachment; filename="sample-sessions\.json"/);
+  assert.equal(await response.text(), sample);
+});
+
 test('Pages forbid proxy rewriting, so Cloudflare cannot inject its analytics beacon, and a favicon ships with the static files', async () => {
   const env = { WRAPPED: { get: async () => null } as unknown as KV };
   for (const route of ['/', '/u/abcdefghij']) assert.match((await worker.fetch(new Request(`https://wrapped.test${route}`), env)).headers.get('cache-control')!, /\bno-transform\b/);

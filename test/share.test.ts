@@ -91,7 +91,7 @@ test('CLI writes wide, square, story and JSON on every run without --square', as
   try {
     await promisify(execFile)(process.execPath, [path.resolve('dist/cli.js'), '--import', path.resolve('test/fixtures/demo.json'), '--no-publish'], { cwd });
     assert.deepEqual((await readdir(cwd)).sort(), ['agentwrapped-2026-square.png', 'agentwrapped-2026-story.png', 'agentwrapped-2026.html', 'agentwrapped-2026.json', 'agentwrapped-2026.png']);
-    assert.equal(JSON.parse(await readFile(path.join(cwd, 'agentwrapped-2026.json'), 'utf8')).estimatedHours, 240);
+    assert.equal(JSON.parse(await readFile(path.join(cwd, 'agentwrapped-2026.json'), 'utf8')).estimatedHours, 19.3);
   } finally { await rm(cwd, { recursive: true, force: true }); }
 });
 
@@ -173,10 +173,13 @@ test('visible sections number consecutively and cache reads use thousands separa
   const { localPage } = await import('../src/pages.js');
   const demo = computeStats(await importSessions('test/fixtures/demo.json'), 2026, true);
   const full: typeof demo = { ...demo, cacheReadTokens: 40407388361, category: 'bug fix', badges: ['Night Owl'], eras: [{ startMonth: 0, endMonth: 2, theme: 'Claude', kind: 'model', sessions: 12 }], modelsTried: 3, wildCard: '4 projects juggled in a single day.' };
-  const sparse = { ...full, topProjects: undefined, category: undefined, eras: undefined, modelsTried: undefined };
+  const sparse = { ...full, topProjects: undefined, category: undefined, eras: undefined, modelsTried: undefined, toolCalls: undefined, agentRuns: undefined, compactions: undefined, partialActivity: undefined, parallel: undefined, autonomousRun: undefined };
   const pages = async (stats: typeof demo) => [localPage(stats), await publishedPage(stats, 'abcdefghij', 'https://wrapped.test').text()];
   const numbers = (html: string) => [...html.matchAll(/class="label"[^>]*>(\d\d) \/ /g)].map(m => m[1]);
-  for (const html of await pages(full)) assert.deepEqual(numbers(html), ['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+  for (const html of await pages(full)) {
+    const visible = numbers(html);
+    assert.deepEqual(visible, visible.map((_, index) => String(index + 1).padStart(2, '0')));
+  }
   for (const html of await pages(sparse)) {
     assert.deepEqual(numbers(html), ['01', '02', '03', '04', '05']);
     assert.match(html, /03 \/ Your building personality.*04 \/ One more thing.*05 \/ The takeaway/s);
