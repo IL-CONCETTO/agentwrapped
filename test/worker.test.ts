@@ -66,7 +66,7 @@ test('landing shows the invented sample in a copyable block and serves the raw J
   const page = await (await worker.fetch(new Request('https://wrapped.test/'), env)).text();
   assert.match(page, /No agent logs handy\? Try the sample/);
   assert.match(page, /<strong>Fake sample data\.<\/strong>/);
-  assert.match(page, /Every name, project, and session is invented/);
+  assert.match(page, /Every name, project, and session is invented\. Copy it into a file named <code>sample-sessions\.json<\/code> before running/);
   assert.match(page, /id="copy-sample" type="button" hidden/);
   assert.match(page, /querySelector\('#copy-sample'\)/);
   assert.match(page, /npx agentwrapped-cli --import sample-sessions\.json --no-publish/);
